@@ -12,7 +12,7 @@ sources:
 sidebar_position: 4
 ---
 
-`@platform/auth` holds every `AuthProvider` implementation. It imports only `@platform/contracts` (and may import `@platform/okf-core`); it never imports the content service, the editor or the site.
+`@platform/auth` holds every `AuthProvider` implementation. It imports only `@platform/contracts`; it never imports the content service, the editor or the site.
 
 ## GithubTokenProvider
 
@@ -27,7 +27,7 @@ Tests run the contract suite against a mocked `fetch` (`test/fakeGithubAuth.ts`)
 
 ## MockAuthProvider
 
-Id `mock`. `login({ kind: 'mock', name, role })` encodes the identity into the token (`mock.` followed by base64 JSON); `verify` decodes it. No network. Used by unit tests and by in-place editing on `npm start` (a display-name sign-in: nothing is committed there, the name only appears in `log.md`).
+Id `mock`. `login({ kind: 'mock', name, role })` encodes the identity into the token (`mock.` followed by base64 JSON); `verify` decodes it. No network. Used by unit tests and by in-place editing on `npm start` (a display-name sign-in: nothing is committed there).
 
 ## Sessions
 

@@ -69,14 +69,13 @@ const config = {
       items: [
         { type: 'docsVersionDropdown', position: 'left', dropdownActiveClassDisabled: true },
         { type: 'docSidebar', sidebarId: 'docsSidebar', position: 'left', label: 'Documentation' },
-        { to: '/log', label: 'Change Log', position: 'left' },
         { href: repoUrl, position: 'right', className: 'header-github-link', 'aria-label': 'GitHub repository' },
       ],
     },
     footer: {
       style: 'dark',
       links: [
-        { title: 'Docs', items: [{ label: 'Home', to: '/' }, { label: 'Change Log', to: '/log' }] },
+        { title: 'Docs', items: [{ label: 'Home', to: '/' }] },
         { title: 'More', items: [{ label: 'GitHub Repository', href: repoUrl }] },
       ],
       copyright: platform.footerCopyright,

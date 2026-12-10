@@ -22,7 +22,7 @@ Existing providers are never modified; a new mechanism is a new class. `MockAuth
 | Contract test to run | `describeAuthProviderContract` from `@platform/contracts/testing` (built into `packages/contracts/src/testing/authProviderContract.ts`) |
 | Composition root to register in | `site/src/platform/inplace/createInPlaceHost.ts` (the in-place editor's host), plus a sign-in panel in `services/editor/src/inplace/signInPanels.tsx` |
 | Config field | `auth.provider` in `platform.config.js`; the union in `PlatformConfig['auth']['provider']` |
-| Boundary rule | `services/auth` imports only `@platform/contracts` and `@platform/okf-core`; nothing may import a provider except a composition root |
+| Boundary rule | `services/auth` imports only `@platform/contracts`; nothing may import a provider except a composition root |
 
 ## Steps
 

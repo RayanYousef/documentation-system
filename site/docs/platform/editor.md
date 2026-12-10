@@ -64,7 +64,7 @@ Pages are edited where they are read. Every Latest page of the docs site has an 
 4. **Raw** shows the whole file (frontmatter and body) in CodeMirror 6. A page the visual editor cannot write back safely opens in Raw with the message "This file could not be opened in the visual editor; editing raw MDX instead."
 5. **Save** validates the page, then commits it (live site) or writes it to disk (dev server). **Cancel** with unsaved edits asks first; so do links to other pages of the site (confirming throws the edits away, they are not restored on the next Edit) and closing or reloading the tab. Jumps within the page (table of contents, heading anchors) do not ask.
 
-**Page actions**: "New page in this folder..." (path prefilled with the current folder; the template is **Blank**, a title and one paragraph, or **Feature page**, a title and the tabs How to use, API and Misc, each with a short placeholder line), "Rename...", "Delete..." (both in dialogs; not offered for folder intros), "Publish version..." (live site, role `editor`) and "Sign out". Frozen versions have no Edit button and no edit link; `log.md` and `code-maps/` are generated and not editable.
+**Page actions**: "New page in this folder..." (path prefilled with the current folder; the template is **Blank**, a title and one paragraph, or **Feature page**, a title and the tabs How to use, API and Misc, each with a short placeholder line), "Rename...", "Delete..." (both in dialogs; not offered for folder intros), "Publish version..." (live site, role `editor`) and "Sign out". Frozen versions have no Edit button and no edit link.
 
 **Tabs**: any number of tabs, one panel shown at a time. Click a tab to show it; click the shown tab's label to rename it in place (the label becomes a text box: Enter saves, Escape cancels, leaving the box saves). The chips after the labels act on the shown tab: move it left or right, remove it (the last tab of a group stays), **Tab settings** (its value, label and default), then **Add tab** and the gear for the group's props (`groupId`). Tab labels read like a heading, on the site and in the editor: their size is one CSS value, `--platform-tab-label-size` in `site/src/css/custom.css` (1.5rem, the size of a page's H3; 2rem would be H2).
 
@@ -94,12 +94,12 @@ When a save fails, the editor says why and keeps your edits on the page, so you 
 
 ## Saving
 
-Every save goes through `ContentBackend.writePage` with the etag the page was loaded with, so the page, its regenerated folder index, `manifest.json`, code maps and a `log.md` entry land together (see [Content service](content.md)).
+Every save goes through `ContentBackend.writePage` with the etag the page was loaded with, so a save writes only the changed page, after the content service has checked that the page header can be read and has a title (see [Content service](content.md)).
 
 - **Live site** (`github` mode): one Git Data commit on `deployBranch` (`main`). If someone else changed the same page, the save stops with "Someone else changed this page since you opened it. Nothing was overwritten." and two actions: "Copy my version (Raw)" and "Reload latest". If only other files changed, the backend retries on the new head by itself.
 - After a live save the page shows the saved version, read-only, with "Saved as abc1234 (view commit). The public site updates after the deploy finishes". The tab keeps that copy (`pendingEdits`, sessionStorage) across reloads until the site is served from a newer build (`customFields.buildSha`, set from `PLATFORM_BUILD_SHA` in the deploy workflow) or 15 minutes pass, which covers the GitHub Pages cache.
 - **Dev server** (`local-disk` mode, `npm start`): the save goes to the dev server's own endpoint and the files land in the working tree with no commit; Docusaurus hot-reloads the page. The banner says "Saved to disk"; commit with your usual git flow. Publishing is not offered in this mode. `PLATFORM_EDIT_BACKEND=github npm start` uses the live path instead.
-- A folder intro (`index.md`) is edited like any page; its generated okf block is shown rendered and read-only, and a save that would change it is refused.
+- A folder intro (`index.md`) is edited and saved like any page.
 - Images and 3D models uploaded from the editor are committed at once (`uploads/`, `models/`, `models/fbx/`) and shown from the browser's copy until the site serves them, so a new viewer renders immediately. After a reload that copy is gone, so while the site still answers 404 for the file the image or viewer reads it from the deploy branch on GitHub (`RichTextServices.getSiteAsset`).
 
 ## Composition
@@ -129,7 +129,7 @@ A new sign-in method is a new entry in `signInPanels.tsx` plus its wiring in `ed
 `src/richtext/plate/markdown/docsMarkdown.ts` holds the import and export rules on top of `@platejs/markdown` (remark with GFM, directives and MDX):
 
 - Pages stay plain Markdown. Manifest components are written as JSX tags with no import lines, because the site registers them globally.
-- A generated `<!-- okf:* -->` ... `<!-- /okf:* -->` block becomes one read-only block and is written back byte for byte. Other HTML comments are kept as small hidden markers.
+- HTML comments are kept as small hidden markers.
 - `:::note`, `:::tip`, `:::info`, `:::caution` and `:::danger` admonitions (with an optional `[Title]`) become callout blocks.
 - Table column alignment, code fence meta, the page's own bullet marker and the compact `|---|` delimiter row are kept. Links are always written in the inline form.
 

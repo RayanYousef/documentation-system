@@ -7,7 +7,6 @@ resource: https://github.com/RayanYousef/documentation-system/blob/main/docs/des
 sources:
   - resource: https://github.com/RayanYousef/documentation-system/blob/main/services/content/src/http/serveContentBackend.ts
   - resource: https://github.com/RayanYousef/documentation-system/blob/main/services/auth/src/GithubTokenProvider.ts
-  - resource: https://github.com/RayanYousef/documentation-system/blob/main/packages/okf-core/src/codemap.ts
 sidebar_position: 12
 ---
 
@@ -33,7 +32,7 @@ The shell ships as a Docker image or a plain Node process; a new workflow builds
 
 ### Push-triggered documentation updater (spec 4.11)
 
-A workflow in each code repository posts the pushed commit range to the content service. The updater loads `manifest.json` and the repo's code map, maps every changed file to the pages whose `resource` or `sources` cite it (longest path-prefix match), asks an LLM to propose page updates with the diff as context, validates the result with okf-core, and opens a pull request against the docs branch with the regenerated indexes, manifest, log and code maps. The manifest and code maps produced today are already the reverse index it needs; because this bundle now documents the platform, the same mechanism can keep these pages current when platform code changes.
+Postponed. It needs the new index layer that phase 2 adds.
 
 ## Editor: known minor issues
 
@@ -48,4 +47,4 @@ Carried over from [Editor service](editor.md); none blocks daily use.
 
 ## Not planned
 
-Modifying an existing provider, backend or the format skill (`ray-okf-core`) to accommodate a new mechanism. Extensions are new implementations of existing contracts, registered in a composition root and proven by the contract suites.
+Modifying an existing provider or backend to accommodate a new mechanism. Extensions are new implementations of existing contracts, registered in a composition root and proven by the contract suites.

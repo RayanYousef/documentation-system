@@ -13,31 +13,28 @@ sidebar_position: 1
 
 ## Service map
 
-The repository is an npm-workspaces monorepo. Every runtime piece is a workspace that depends only on `@platform/contracts` (types, errors, contract test suites) and, where it handles Markdown, on `@platform/okf-core`. Two composition roots are the only places that see concrete implementations.
+The repository is an npm-workspaces monorepo. Every runtime piece is a workspace that depends only on `@platform/contracts` (types, errors, contract test suites). Two composition roots are the only places that see concrete implementations.
 
 | Workspace | Package | Role |
 |---|---|---|
 | `packages/contracts` | `@platform/contracts` | `AuthProvider`, `ContentBackend`, `PlatformConfig`, `ComponentsManifest`, error classes, contract test suites ([Contracts](contracts.md)) |
-| `packages/okf-core` | `@platform/okf-core` | zero-dependency OKF generator and validator working on an in-memory file map ([OKF Core](okf-core.md)) |
 | `packages/viewers` | `@platform/viewers` | `ModelViewerCore` and `FbxViewerCore`, the React 3D rendering cores ([Viewers](viewers.md)) |
 | `services/auth` | `@platform/auth` | `GithubTokenProvider`, `MockAuthProvider` ([Auth](auth.md)) |
 | `services/content` | `@platform/content` | `LocalFolderBackend`, `GithubBrowserBackend`, `HttpContentBackend` + `serveContentBackend`, write and publish pipelines, asset fetch, search ([Content](content.md)) |
 | `services/editor` | `@platform/editor` | React library for editing docs pages in place, loaded by the site on Edit ([Editor](editor.md)) |
 | `site` | `@platform/site` | Docusaurus site rendering `site/docs` and the frozen versions ([Site](site.md)) |
-| `.agents/skills/docs-platform` | (skill) | the only platform agent skill ([Agent skill](agent-skill.md)) |
-| `.github/workflows`, `scripts/` | (root) | validation and deploy workflows, root generator entry ([Workflows](workflows.md)) |
+| `.github/workflows`, `scripts/` | (root) | validation and deploy workflows, tests of the lint rules ([Workflows](workflows.md)) |
 
 `platform.config.js` at the root is the single source of identity, features, auth and content wiring and declared code repositories. It is bundled into the browser, so it holds no secrets.
 
 ## One-process composition (Phase 1)
 
-Phase 1 is a static composition: there is no server. Everything runs either at build time in Node (generator, prebuild artifacts, Docusaurus) or in the reader's browser (site and in-place editor, GitHub API calls with the editor's own token). On `npm start` the dev server adds one same-origin endpoint that writes edits to disk.
+Phase 1 is a static composition: there is no server. Everything runs either at build time in Node (prebuild artifacts, Docusaurus) or in the reader's browser (site and in-place editor, GitHub API calls with the editor's own token). On `npm start` the dev server adds one same-origin endpoint that writes edits to disk.
 
 ```text
 platform.config.js
       |
       +--> site/docusaurus.config.js ........ identity, navbar, footer, versions, plugin options
-      +--> scripts/okf.mjs ................... --repo owner/repo for every codeRepos entry
       |
       +--> site/src/platform/inplace/createInPlaceHost.ts   (lazy inplace-editor chunk, on Edit)
       |        github:     new GithubTokenProvider + GithubBrowserBackend(token)
@@ -59,17 +56,16 @@ platform.config.js
 
 | From (element) | May import |
 |---|---|
-| `contracts` (`packages/contracts`) | `contracts`, `okf-core` (types only) |
-| `okf-core` | nothing internal (zero runtime dependencies) |
+| `contracts` (`packages/contracts`) | `contracts` only |
 | `viewers` | nothing internal |
-| `auth`, `content` | `contracts`, `okf-core` |
-| `editor` (`services/editor`) | `contracts`, `okf-core`, `viewers` |
+| `auth`, `content` | `contracts` |
+| `editor` (`services/editor`) | `contracts`, `viewers` |
 | `comments` (`services/comments`) | `contracts` only (stores and sign-in come from the site's composition root) |
 | `site` (`site` except `site/src/platform`, `site/scripts` and `site/plugins`) | `contracts`, `viewers`, `platform-config` (never `@platform/editor`, `@platform/comments`, `auth` or `content`) |
-| `site-composition` (`site/src/platform`) | additionally `okf-core`, `auth`, `content`, `editor`, `comments` |
-| `site-scripts` (`site/scripts`) | `contracts`, `okf-core`, `content`, `platform-config` |
-| `site-plugins` (`site/plugins`) | `contracts`, `okf-core`, `content`, `platform-config` |
-| `root` (`scripts/`, `eslint.config.js`, `vitest.workspace.ts`) | `platform-config`, `contracts`, `okf-core`, `content` |
+| `site-composition` (`site/src/platform`) | additionally `auth`, `content`, `editor`, `comments` |
+| `site-scripts` (`site/scripts`) | `contracts`, `content`, `platform-config` |
+| `site-plugins` (`site/plugins`) | `contracts`, `content`, `platform-config` |
+| `root` (`scripts/`, `eslint.config.js`, `vitest.workspace.ts`) | `platform-config`, `contracts`, `content` |
 
 The practical consequence: a new implementation of a contract is a new file inside an existing service (or a new service) plus one line in a composition root. Nothing else needs to know it exists.
 
@@ -84,17 +80,17 @@ The practical consequence: a new implementation of a contract is a new file insi
 
 ### Save
 
-1. The editor validates the page locally with `validatePage` and shows problems before the request.
+1. The editor puts the page header and the body together into one text.
 2. `backend.writePage(version, path, text, { message, author, expectedEtag })` on the `ContentBackend` chosen by the composition root.
-3. Inside the backend, `planPageChanges` (in `writePipeline.ts`) rejects frozen versions (`FROZEN`), validates the page (`VALIDATION`), applies the change to the in-memory bundle, runs `generateBundle` (problems become `VALIDATION`), and prepends `log.md` entries (`Add` for a new page, `Update` otherwise, author = the editor's identity, summary = the commit message). An `expectedEtag` mismatch is `CONFLICT`.
-4. `GithubBrowserBackend` writes the page and every regenerated file (index blocks, `manifest.json`, `log.md`, code maps) in one Git Data commit: blobs, a tree with `base_tree`, a commit whose parent is the snapshot it planned from, then `PATCH refs/heads/<branch>` without force. If the branch moved meanwhile, the whole operation is re-planned on the new head (at most twice). `LocalFolderBackend` writes the files and records them through its `Committer` (a git commit, or nothing on the dev server).
+3. Inside the backend, frozen versions are refused (`FROZEN`). `planPageChanges` (in `writePipeline.ts`) checks that the page header can be read and has a `title` (otherwise `VALIDATION`). An `expectedEtag` mismatch is `CONFLICT`.
+4. `GithubBrowserBackend` writes only the changed page, in one Git Data commit: a blob, a tree with `base_tree`, a commit whose parent is the snapshot it planned from, then `PATCH refs/heads/<branch>` without force. If the branch moved meanwhile, the whole operation is re-planned on the new head (at most twice). `LocalFolderBackend` writes the file and records it through its `Committer` (a git commit, or nothing on the dev server).
 5. The push to `main` triggers `deploy-pages.yml`; the live site updates after the build. Until then the editor's tab shows the saved version (pending edits keyed by `buildSha`).
 
 ### Publish a version
 
 1. `backend.publishVersion('1.2.0', { message, author })` (editor role only).
 2. Each declared code repo's `defaultRef` is resolved to a commit sha (`GET /repos/{o}/{r}/commits/{ref}`).
-3. `planPublish` (in `publishPipeline.ts`) snapshots `docs/` minus `versions/`, rewrites every blob URL and every viewer `ref="<defaultRef>"` attribute to the sha with `rewriteRefs`, regenerates the frozen bundle, and writes `versioned_docs/version-<v>/`, `docs/versions/<v>.json` (`{version, frozenAt, pins, refs}`), `versioned_sidebars/version-<v>-sidebars.json` and the updated `versions.json`.
+3. `planPublish` (in `publishPipeline.ts`) snapshots `docs/` minus `versions/`, rewrites every blob URL and every viewer `ref="<defaultRef>"` attribute to the sha with `rewriteRefs`, and writes `versioned_docs/version-<v>/`, `docs/versions/<v>.json` (`{version, frozenAt, pins, refs}`), `versioned_sidebars/version-<v>-sidebars.json` and the updated `versions.json`.
 4. One commit, then tag `docs-v<v>`.
 
 ### Asset fetch

@@ -32,13 +32,13 @@ sidebar_position: 2
 
 - `VersionId` is a string; `CURRENT_VERSION = 'current'` is Latest, frozen versions use their label (`'1.0.0'`).
 - Read models: `VersionInfo { id, label, frozen }`, `PageSummary { path, title, description, type, tags }`, `PageContent { path, text, etag }`, `AssetInfo { path, url, size, kind: 'model' | 'image' | 'other' }`, `SearchHit { path, title, description, score }`.
-- Write models: `Author { name, email }`, `MutationOptions { message, author }`, `WriteOptions extends MutationOptions { expectedEtag? }`, `WriteResult { commitSha, commitUrl, etag, regenerated }`, `PublishResult { version, tag, commitSha, pins }`, `AssetRef { repo, ref, path }`.
+- Write models: `Author { name, email }`, `MutationOptions { message, author }`, `WriteOptions extends MutationOptions { expectedEtag? }`, `WriteResult { commitSha, commitUrl, etag }`, `PublishResult { version, tag, commitSha, pins }`, `AssetRef { repo, ref, path }`.
 - `ContentBackend { readonly id; listVersions; listPages(version); readPage(version, path); writePage(version, path, text, opts); createPage; deletePage; renamePage(version, from, to, opts); uploadAsset(path, bytes, opts); listAssets(); search(version, query); publishVersion(version, opts); getAsset(ref) }`. Page paths are bundle-relative POSIX paths (`systems/inventory.md`); asset paths are relative to the site's `static/` folder.
-- `ContentError(code, message, details?)` with `ContentErrorCode = 'NOT_FOUND' | 'EXISTS' | 'CONFLICT' | 'FROZEN' | 'VALIDATION' | 'FORBIDDEN' | 'TOO_LARGE' | 'NETWORK'`. `VALIDATION` carries the okf-core problem list in `details`.
+- `ContentError(code, message, details?)` with `ContentErrorCode = 'NOT_FOUND' | 'EXISTS' | 'CONFLICT' | 'FROZEN' | 'VALIDATION' | 'FORBIDDEN' | 'TOO_LARGE' | 'NETWORK'`. `VALIDATION` carries a `PageProblem[]` list (`{ file, rule, message }`) in `details`.
 
 ## platform-config.ts
 
-`PlatformConfig` is the type of `platform.config.js`: site identity fields, `sitePath`, `features { editor, viewers, search, comments? }`, `auth { provider: 'github-token' | 'mock' }`, `content { backend: 'github-browser' | 'http', url? }` and `codeRepos: CodeRepoRef[]`. `CodeRepoRef { owner, repo, defaultRef, label, pathPrefix? }`; `repoKey(r)` returns `owner/repo`, the key used by pins, code maps and ref rewriting. Adding a provider or backend widens the union here first.
+`PlatformConfig` is the type of `platform.config.js`: site identity fields, `sitePath`, `features { editor, viewers, search, comments? }`, `auth { provider: 'github-token' | 'mock' }`, `content { backend: 'github-browser' | 'http', url? }` and `codeRepos: CodeRepoRef[]`. `CodeRepoRef { owner, repo, defaultRef, label, pathPrefix? }`; `repoKey(r)` returns `owner/repo`, the key used by pins and ref rewriting. Adding a provider or backend widens the union here first.
 
 ## components-manifest.ts
 
@@ -54,9 +54,9 @@ sidebar_position: 2
 ## Contract test suites
 
 - `describeAuthProviderContract(name, factory)` takes a factory returning `{ provider, validCredentials, invalidCredentials, nonCollaboratorCredentials?, cleanup? }` and checks the id, login, verify, invalid credentials, unsupported credentials and (when supplied) the `NOT_COLLABORATOR` path.
-- `describeContentBackendContract(name, factory)` takes a factory returning `{ backend, readFile(relPath), listTags(), cleanup? }` seeded with `MINI_BUNDLE`, and checks version listing, page listing (reserved files and `code-maps/` hidden), etags, `NOT_FOUND`, single-commit regeneration of index, manifest and log, `CONFLICT` on a stale etag, create, delete, rename, `FROZEN`, `VALIDATION`, upload, search and publish (sha-pinned URLs, `versions/<v>.json`, tag).
+- `describeContentBackendContract(name, factory)` takes a factory returning `{ backend, readFile(relPath), listTags(), cleanup? }` seeded with `MINI_BUNDLE`, and checks version listing, page listing (folder pages and `README.md` hidden), etags, `NOT_FOUND`, a save that changes only the page, `CONFLICT` on a stale etag, create, delete, rename, `FROZEN`, `VALIDATION`, upload, search and publish (sha-pinned URLs, `versions/<v>.json`, tag).
 - `describeCommentStoreContract(name, factory, { commits? })` takes a factory returning `{ store, readFile(relPath), writeBehind(page, file | null), cleanup? }` over an empty repository and checks the empty read, one file per page under `comments/` without the page extension, the etag round trip, `CONFLICT` when another editor changed or created the file, removal of an empty file, and `VALIDATION` for bad paths and files.
-- `testing/fixtures/miniBundle.ts` exports `MINI_BUNDLE` (the in-memory bundle), `MINI_CODE_REPOS` (the single `acme/game` code repo the harnesses pass as `codeRepos`), `NEW_PAGE_TEXT` and `INVALID_PAGE_TEXT`, shared by both suites and by okf-core tests.
+- `testing/fixtures/miniBundle.ts` exports `MINI_BUNDLE` (the in-memory bundle), `MINI_CODE_REPOS` (the single `acme/game` code repo the harnesses pass as `codeRepos`), `NEW_PAGE_TEXT` and `INVALID_PAGE_TEXT`, shared by both suites.
 
 The suites are imported from the `@platform/contracts/testing` subpath, and `vitest` is a peer dependency of the package.
 

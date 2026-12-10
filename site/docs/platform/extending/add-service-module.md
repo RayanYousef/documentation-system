@@ -10,7 +10,7 @@ sources:
   - resource: https://github.com/RayanYousef/documentation-system/blob/main/vitest.workspace.ts
   - resource: https://github.com/RayanYousef/documentation-system/blob/main/services/auth/package.json
   - resource: https://github.com/RayanYousef/documentation-system/blob/main/scripts/lint-boundaries.test.ts
-  - resource: https://github.com/RayanYousef/documentation-system/blob/main/.github/workflows/okf-validate.yml
+  - resource: https://github.com/RayanYousef/documentation-system/blob/main/.github/workflows/validate.yml
 sidebar_position: 3
 ---
 
@@ -28,10 +28,10 @@ Use this when the thing you are adding is not an implementation of an existing c
 
 1. **Contract first.** Add the interface, its error class and codes to `packages/contracts`. Keep it free of implementation types.
 2. **Create the workspace** at `services/<name>/` (or `packages/<name>/` for a dependency-free library) with `package.json` (`"name": "@platform/<name>"`, `"type": "module"`, `exports` pointing at `dist/`, scripts `build: tsc -b` and `test: vitest run`), `tsconfig.json` extending `../../tsconfig.base.json`, `vitest.config.ts`, `src/index.ts` and `test/`. Copy `services/auth` as the template. The root `workspaces` globs (`packages/*`, `services/*`) pick it up; run `npm install` so the workspace link exists.
-3. **Declare the lint element** in `eslint.config.js`: add `{ type: '<name>', pattern: 'services/<name>/**' }` to `boundaries/elements`, add a row `{ from: ['<name>'], allow: [...] }` to the `element-types` rules (normally `['<name>', 'contracts', 'okf-core']`), and add a `boundaries/external` row listing the `@platform/*` packages it must not import. Add the new package to `platformPackages` if others must be forbidden from importing it. If the service has a composition folder, declare it as its own element with `mode: 'full'` like `editor-composition`.
+3. **Declare the lint element** in `eslint.config.js`: add `{ type: '<name>', pattern: 'services/<name>/**' }` to `boundaries/elements`, add a row `{ from: ['<name>'], allow: [...] }` to the `element-types` rules (normally `['<name>', 'contracts']`), and add a `boundaries/external` row listing the `@platform/*` packages it must not import. Add the new package to `platformPackages` if others must be forbidden from importing it. If the service has a composition folder, declare it as its own element with `mode: 'full'` like `editor-composition`.
 4. **Extend the boundary test** in `scripts/lint-boundaries.test.ts` with a fixture under `scripts/lint-fixtures/services/<name>/` that imports something forbidden, so the rule is proven, not assumed.
-5. **Wire the build**: add the workspace to `npm run typecheck` in the root `package.json` and to the "Build packages and services" step in `.github/workflows/okf-validate.yml` and `deploy-pages.yml` if other workspaces import it at build time. `vitest.workspace.ts` uses the globs `packages/*/vitest.config.ts` and `services/*/vitest.config.ts`, so the new workspace's tests run under `npm test` as soon as its `vitest.config.ts` exists; a workspace outside those folders needs an explicit entry there.
+5. **Wire the build**: add the workspace to `npm run typecheck` in the root `package.json` and to the "Build packages and services" step in `.github/workflows/validate.yml` and `deploy-pages.yml` if other workspaces import it at build time. `vitest.workspace.ts` uses the globs `packages/*/vitest.config.ts` and `services/*/vitest.config.ts`, so the new workspace's tests run under `npm test` as soon as its `vitest.config.ts` exists; a workspace outside those folders needs an explicit entry there.
 6. **Config**: add the field to `PlatformConfig`, set it in `platform.config.js` with a comment, and read it only from a composition root or a root script.
 7. **Register** the implementation in the hosting composition root and hand it out as its contract type.
-8. **Document it**: add a page under `site/docs/platform/` with `resource` pinned to the new folder, and a row in the service map in [Architecture](../architecture.md); run `npm run okf:generate`.
+8. **Document it**: add a page under `site/docs/platform/` with `resource` pinned to the new folder, and a row in the service map in [Architecture](../architecture.md).
 9. **Verify**: `npm run lint`, `npm test`, `npm run build`.

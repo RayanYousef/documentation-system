@@ -38,6 +38,6 @@ sidebar_position: 4
 ## New Docusaurus plugin
 
 1. Add the dependency to `site/package.json` and the plugin entry to `plugins` in `site/docusaurus.config.js`, gated by a `features.<name>` boolean (extend `PlatformConfig['features']` in `packages/contracts/src/platform-config.ts` and set it in `platform.config.js`).
-2. Plugin code that reads the docs bundle at build time belongs in `site/scripts/` (the `site-scripts` element) or in a local plugin under `site/plugins/` (the `site-plugins` element; both may import `@platform/okf-core` and `@platform/content`), as `site/plugins/platform-inplace-edit/` does; do not import services from theme or page code.
-3. Never make the index or sidebar depend on the plugin: the OKF index blocks in `index.md` must stay readable Markdown for agents.
+2. Plugin code that reads the docs bundle at build time belongs in `site/scripts/` (the `site-scripts` element) or in a local plugin under `site/plugins/` (the `site-plugins` element; both may import `@platform/content`), as `site/plugins/platform-inplace-edit/` does; do not import services from theme or page code.
+3. Never make the sidebar depend on the plugin: pages must stay readable Markdown.
 4. Verify with `npm run site:build` and, if the plugin writes to `static/platform/`, extend `site/scripts/build-platform-artifacts.test.ts`.

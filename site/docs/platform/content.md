@@ -23,15 +23,18 @@ sources:
 sidebar_position: 5
 ---
 
-`@platform/content` holds every `ContentBackend` implementation and the code they share. It imports `@platform/contracts` and `@platform/okf-core` only. Two entries: the default entry is browser-safe; `@platform/content/node` (`src/node.ts`) adds `LocalFolderBackend`, the git helpers and `serveContentBackend`.
+`@platform/content` holds every `ContentBackend` implementation and the code they share. It imports `@platform/contracts` only. Two entries: the default entry is browser-safe; `@platform/content/node` (`src/node.ts`) adds `LocalFolderBackend`, the git helpers and `serveContentBackend`.
 
 ## Shared layout and pipelines
 
 - `layout.ts`: `versionDir(version)` maps `current` to `docs` and `<v>` to `versioned_docs/version-<v>`; `isFrozen`; `STATIC_DIR = 'static'`; `ASSET_DIRS = ['models', 'uploads', 'img']`; `assetKind(path)`; `assertPagePath` (bundle-relative, `.md`/`.mdx`, no dot segments).
-- `writePipeline.ts`: `planPageChanges(files, changes, ctx)` is pure. It applies the changes to the in-memory bundle, validates each concept page with `validatePage` (throws `VALIDATION` with the problem list), runs `generateBundle` (throws `VALIDATION` if the bundle no longer validates), collects `regenerated` paths, and prepends `log.md` entries (`Add` when the file did not exist, `Update` otherwise; author and message from `ctx`). `contentEtag(text)` is an FNV-1a digest that works in browsers and Node.
-- `publishPipeline.ts`: `planPublish(latest, version, versionsJson, codeRepos, pins, frozenAt)` validates the version label (`MAJOR.MINOR.PATCH`, must not exist), rewrites refs to the resolved sha for every declared repo, regenerates the snapshot, and returns the writes for `versioned_docs/version-<v>/`, `docs/versions/<v>.json` (`pins` per the profile, `refs` recording the branch label), `versioned_sidebars/version-<v>-sidebars.json`, `versions.json` and the tag name `docs-v<v>`.
+- `pages/frontmatter.ts`: `parseFrontmatter(text)` reads the page header (a small YAML subset) and returns `{ data, body, head }`.
+- `pages/pages.ts`: `isDocPage(path)` (a `.md` file that is not `index.md` or `README.md` and not in a dot folder), `listDocPages(files)` (every page with a readable header and a title; `description`, `type` and `tags` are empty when absent) and `checkPage(path, text)`, the one check before a save: the header can be read and has a `title`. `resource` and `sources` are optional links to the code a page describes; no code checks them.
+- `pages/pinRefs.ts`: `rewriteRefs(text, pins)` pins blob URLs and viewer `ref` attributes to a commit sha when a version is published.
+- `writePipeline.ts`: `planPageChanges(changes)` is pure. It runs `checkPage` on every written page (throws `VALIDATION` with the problem list) and returns the writes and deletes: only the changed pages, nothing else. `contentEtag(text)` is an FNV-1a digest that works in browsers and Node.
+- `publishPipeline.ts`: `planPublish(latest, version, versionsJson, codeRepos, pins, frozenAt)` validates the version label (`MAJOR.MINOR.PATCH`, must not exist), rewrites refs to the resolved sha for every declared repo, and returns the writes for `versioned_docs/version-<v>/`, `docs/versions/<v>.json` (`pins` per the profile, `refs` recording the branch label), `versioned_sidebars/version-<v>-sidebars.json`, `versions.json` and the tag name `docs-v<v>`.
 
-Every backend follows the same write rules: reject frozen versions with `FROZEN`, run the pipeline, write the page plus every regenerated file in one commit under the editor's identity, and return `CONFLICT` when `expectedEtag` no longer matches.
+Every backend follows the same write rules: reject frozen versions with `FROZEN`, run the pipeline, write only the changed page in one commit under the editor's identity, and return `CONFLICT` when `expectedEtag` no longer matches.
 
 ## Implementations
 
