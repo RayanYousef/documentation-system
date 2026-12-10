@@ -43,6 +43,8 @@ export default tseslint.config(
         { type: 'site-composition', pattern: 'site/src/platform/**', mode: 'full' },
         // Build-time Node scripts (prebuild artifacts) may use content like the root scripts do.
         { type: 'site-scripts', pattern: 'site/scripts/**', mode: 'full' },
+        // The Docusaurus config: runs in Node at build time and may use the local plugins' helpers.
+        { type: 'site-config', pattern: 'site/docusaurus.config.js', mode: 'full' },
         // Local Docusaurus plugins: bundler config and the dev server's disk endpoint (Node only, never in the browser bundle).
         { type: 'site-plugins', pattern: 'site/plugins/**', mode: 'full' },
         { type: 'site', pattern: 'site/**' },
@@ -71,6 +73,7 @@ export default tseslint.config(
           { from: ['site-composition'], allow: ['site', 'site-composition', 'contracts', 'viewers', 'auth', 'content', 'editor', 'comments', 'platform-config'] },
           { from: ['site-scripts'], allow: ['site-scripts', 'contracts', 'content', 'platform-config'] },
           { from: ['site-plugins'], allow: ['site-plugins', 'contracts', 'content', 'platform-config'] },
+          { from: ['site-config'], allow: ['site', 'site-plugins', 'platform-config'] },
           { from: ['root'], allow: ['root', 'platform-config', 'contracts', 'content'] },
         ],
       }],
