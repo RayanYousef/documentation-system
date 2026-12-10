@@ -36,7 +36,7 @@ export function describeContentBackendContract(name: string, factory: () => Prom
       expect(versions[0]).toMatchObject({ id: CURRENT_VERSION, frozen: false });
     });
 
-    it('lists concept pages only (no index, log, AGENTS, README, code-maps)', async () => {
+    it('lists doc pages only (no folder pages)', async () => {
       const pages = await h.backend.listPages(CURRENT_VERSION);
       const paths = pages.map((p) => p.path).sort();
       expect(paths).toEqual(['getting-started.md', 'systems/inventory.md']);
@@ -53,17 +53,14 @@ export function describeContentBackendContract(name: string, factory: () => Prom
       await expect(h.backend.readPage(CURRENT_VERSION, 'nope.md')).rejects.toMatchObject({ code: 'NOT_FOUND' });
     });
 
-    it('writePage regenerates the parent index, manifest and log in one commit', async () => {
+    it('writePage stores the new text', async () => {
       const before = await h.backend.readPage(CURRENT_VERSION, 'systems/inventory.md');
       const edited = before.text.replace('Explains how items are stored', 'Explains how item stacks are stored');
       const res = await h.backend.writePage(CURRENT_VERSION, 'systems/inventory.md', edited, { ...opts('Clarify inventory description'), expectedEtag: before.etag });
       if (commits) expect(res.commitSha).toMatch(/^[0-9a-f]{7,40}$/);
       else expect(res.commitSha).toBe('');
-      expect(res.regenerated).toEqual(expect.arrayContaining(['systems/index.md', 'manifest.json', 'log.md']));
-      expect(await h.readFile('docs/systems/index.md')).toContain('Explains how item stacks are stored');
-      expect(await h.readFile('docs/manifest.json')).toContain('Explains how item stacks are stored');
-      const log = await h.readFile('docs/log.md');
-      expect(log).toMatch(/\* \*\*Update\*\*: \[Inventory\]\(\/systems\/inventory\.md\) - Clarify inventory description\. \(by Contract Tester\)/);
+      expect(await h.readFile('docs/systems/inventory.md')).toContain('Explains how item stacks are stored');
+      expect((await h.backend.readPage(CURRENT_VERSION, 'systems/inventory.md')).etag).toBe(res.etag);
     });
 
     it('writePage with a stale etag throws CONFLICT', async () => {
@@ -71,15 +68,14 @@ export function describeContentBackendContract(name: string, factory: () => Prom
       await expect(h.backend.writePage(CURRENT_VERSION, 'systems/inventory.md', page.text + '\nmore\n', { ...opts('x'), expectedEtag: 'stale-etag' })).rejects.toMatchObject({ code: 'CONFLICT' });
     });
 
-    it('writePage with invalid frontmatter throws VALIDATION with problems', async () => {
-      await expect(h.backend.writePage(CURRENT_VERSION, 'systems/inventory.md', INVALID_PAGE_TEXT, opts('bad'))).rejects.toMatchObject({ code: 'VALIDATION' });
+    it('writePage of a page without a title throws VALIDATION with problems', async () => {
+      await expect(h.backend.writePage(CURRENT_VERSION, 'systems/inventory.md', INVALID_PAGE_TEXT, opts('bad'))).rejects.toMatchObject({ code: 'VALIDATION', details: [expect.objectContaining({ file: 'systems/inventory.md', rule: 'frontmatter' })] });
+      expect(await h.readFile('docs/systems/inventory.md')).toContain('title: Inventory');
     });
 
-    it('createPage adds the page, its index bullet and an Add log entry', async () => {
-      const res = await h.backend.createPage(CURRENT_VERSION, 'systems/combat.md', NEW_PAGE_TEXT, opts('Add combat page'));
-      expect(res.regenerated).toContain('systems/index.md');
-      expect(await h.readFile('docs/systems/index.md')).toContain('* [Combat](combat.md) - Describes the damage pipeline');
-      expect(await h.readFile('docs/log.md')).toMatch(/\*\*Add\*\*: \[Combat\]\(\/systems\/combat\.md\)/);
+    it('createPage adds the page', async () => {
+      await h.backend.createPage(CURRENT_VERSION, 'systems/combat.md', NEW_PAGE_TEXT, opts('Add combat page'));
+      expect(await h.readFile('docs/systems/combat.md')).toContain('title: Combat');
       expect((await h.backend.listPages(CURRENT_VERSION)).map((p) => p.path)).toContain('systems/combat.md');
     });
 
@@ -87,19 +83,17 @@ export function describeContentBackendContract(name: string, factory: () => Prom
       await expect(h.backend.createPage(CURRENT_VERSION, 'systems/combat.md', NEW_PAGE_TEXT, opts('dup'))).rejects.toMatchObject({ code: 'EXISTS' });
     });
 
-    it('renamePage moves the file and updates the index', async () => {
+    it('renamePage moves the file', async () => {
       await h.backend.renamePage(CURRENT_VERSION, 'systems/combat.md', 'systems/damage.md', opts('Rename combat to damage'));
       expect(await h.readFile('docs/systems/combat.md')).toBeNull();
       expect(await h.readFile('docs/systems/damage.md')).toContain('title: Combat');
-      expect(await h.readFile('docs/systems/index.md')).toContain('(damage.md)');
-      expect(await h.readFile('docs/systems/index.md')).not.toContain('(combat.md)');
+      expect((await h.backend.listPages(CURRENT_VERSION)).map((p) => p.path)).not.toContain('systems/combat.md');
     });
 
-    it('deletePage removes the file and its bullet', async () => {
+    it('deletePage removes the file', async () => {
       await h.backend.deletePage(CURRENT_VERSION, 'systems/damage.md', opts('Remove damage page'));
       expect(await h.readFile('docs/systems/damage.md')).toBeNull();
-      expect(await h.readFile('docs/systems/index.md')).not.toContain('damage.md');
-      expect(await h.readFile('docs/manifest.json')).not.toContain('damage');
+      expect((await h.backend.listPages(CURRENT_VERSION)).map((p) => p.path)).not.toContain('systems/damage.md');
     });
 
     it('uploadAsset stores bytes under static/ and listAssets sees it', async () => {

@@ -9,6 +9,6 @@
     "./comments": { "types": "./dist/comments/index.d.ts", "default": "./dist/comments/index.js" }
   },
   "scripts": { "build": "tsc -b", "test": "vitest run" },
-  "dependencies": { "@orama/orama": "^3.0.0", "@platform/contracts": "*", "@platform/okf-core": "*" },
+  "dependencies": { "@orama/orama": "^3.0.0", "@platform/contracts": "*" },
   "devDependencies": { "typescript": "^5.7.2", "vitest": "^3.0.0" }
 }

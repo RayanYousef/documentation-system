@@ -1,5 +1,5 @@
 import { ContentError, type CodeRepoRef, repoKey } from '@platform/contracts';
-import { generateBundle, rewriteRefs, type RefRewrite } from '@platform/okf-core';
+import { rewriteRefs, type RefRewrite } from './pages/pinRefs.js';
 
 export interface PublishPlan { writes: Record<string, string>; tag: string; pins: Record<string, string> }
 
@@ -20,9 +20,6 @@ export function planPublish(latest: Record<string, string>, version: string, ver
     if (path.startsWith('versions/')) continue;
     snapshot[path] = rewriteRefs(text, rewrites);
   }
-  const gen = generateBundle(snapshot, { codeRepos });
-  if (gen.problems.length) throw new ContentError('VALIDATION', 'Latest bundle must validate before publishing', gen.problems);
-  Object.assign(snapshot, gen.writes);
   const dir = `versioned_docs/version-${version}`;
   const writes: Record<string, string> = {};
   for (const [path, text] of Object.entries(snapshot)) writes[`${dir}/${path}`] = text;

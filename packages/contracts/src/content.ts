@@ -7,7 +7,9 @@ export interface PageSummary { path: string; title: string; description: string;
 export interface PageContent { path: string; text: string; etag: string }
 export interface MutationOptions { message: string; author: Author }
 export interface WriteOptions extends MutationOptions { expectedEtag?: string }
-export interface WriteResult { commitSha: string; commitUrl: string | null; etag: string; regenerated: string[] }
+export interface WriteResult { commitSha: string; commitUrl: string | null; etag: string }
+/** One thing wrong with a page; a VALIDATION ContentError carries a list of these in `details`. */
+export interface PageProblem { file: string; rule: string; message: string }
 export interface AssetRef { repo: string; ref: string; path: string }
 export interface AssetInfo { path: string; url: string; size: number; kind: 'model' | 'image' | 'other' }
 export interface SearchHit { path: string; title: string; description: string; score: number }

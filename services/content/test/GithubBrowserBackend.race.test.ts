@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import { MINI_BUNDLE, MINI_CODE_REPOS } from '@platform/contracts/testing';
-import { generateBundle } from '@platform/okf-core';
 import { GithubBrowserBackend, GitDataClient } from '../src/index.js';
 import { FakeGitHub } from './FakeGitHub.js';
 
@@ -15,14 +14,6 @@ function setup() {
   return gh;
 }
 const backend = (f: typeof fetch) => new GithubBrowserBackend({ owner: 'acme', repo: 'docs', branch: 'main', sitePath: 'site', codeRepos: MINI_CODE_REPOS, token: 't', fetch: f });
-
-/** The docs bundle on main, bundle-relative. */
-function bundleOnMain(gh: FakeGitHub): Record<string, string> {
-  const head = gh.commits.get(gh.refs.get('heads/main')!)!;
-  const out: Record<string, string> = {};
-  for (const [p, sha] of Object.entries(gh.trees.get(head.tree)!)) if (p.startsWith('site/docs/')) out[p.slice('site/docs/'.length)] = new TextDecoder().decode(gh.blobs.get(sha)!);
-  return out;
-}
 
 describe('GitDataClient.commitFiles with an expected parent', () => {
   it('refuses to move the branch when it moved since the snapshot (branch-moved)', async () => {
@@ -46,7 +37,7 @@ describe('GitDataClient.commitFiles with an expected parent', () => {
 });
 
 describe('GithubBrowserBackend concurrent saves', () => {
-  it('re-plans on top of the new head so generated files include both changes', async () => {
+  it('starts over on top of the new head so both saves are kept', async () => {
     const gh = setup();
     const bob = backend(gh.fetch);
     const alice = backend(gh.fetch);
@@ -64,16 +55,9 @@ describe('GithubBrowserBackend concurrent saves', () => {
     };
     const res = await backend(racingFetch).writePage('current', 'systems/inventory.md', inv.text.replace('Explains how items are stored', 'Explains how stacks are stored'), { message: 'Alice edit', author, expectedEtag: inv.etag });
     expect(injected).toBe(true);
-    const manifest = gh.fileAt('main', 'site/docs/manifest.json')!;
-    expect(manifest).toContain('Explains how stacks are stored');
-    expect(manifest).toContain('Read this first when you join the project.');
+    expect(gh.fileAt('main', 'site/docs/systems/inventory.md')).toContain('Explains how stacks are stored');
+    expect(gh.fileAt('main', 'site/docs/getting-started.md')).toContain('Read this first when you join the project.');
     expect(gh.commits.get(res.commitSha)!.message).toBe('Alice edit');
-    expect(gh.fileAt('main', 'site/docs/log.md')).toMatch(/Alice edit[\s\S]*Bob edit|Bob edit[\s\S]*Alice edit/);
-    // Nothing stale: regenerating the bundle on main changes nothing.
-    const files = bundleOnMain(gh);
-    const gen = generateBundle(files, { codeRepos: MINI_CODE_REPOS });
-    expect(gen.problems).toEqual([]);
-    for (const [p, text] of Object.entries(gen.writes)) expect(text, p).toBe(files[p]);
   });
 
   it('still reports a real edit conflict when the same page changed', async () => {

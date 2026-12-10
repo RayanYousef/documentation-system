@@ -1,4 +1,7 @@
 export * from './layout.js';
+export * from './pages/frontmatter.js';
+export * from './pages/pages.js';
+export * from './pages/pinRefs.js';
 export * from './writePipeline.js';
 export * from './publishPipeline.js';
 export * from './search/index.js';

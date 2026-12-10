@@ -3,7 +3,7 @@ import {
   type AssetInfo, type AssetRef, type CodeRepoRef, type ContentBackend, type MutationOptions, type PageContent,
   type PageSummary, type PublishResult, type SearchHit, type VersionId, type VersionInfo, type WriteOptions, type WriteResult,
 } from '@platform/contracts';
-import { analyzeBundle } from '@platform/okf-core';
+import { listDocPages } from '../pages/pages.js';
 import { versionDir, isFrozen, assetKind, STATIC_DIR, ASSET_DIRS, assertPagePath, assertAssetPath } from '../layout.js';
 import { planPageChanges, type PageChange } from '../writePipeline.js';
 import { planPublish } from '../publishPipeline.js';
@@ -13,7 +13,6 @@ import { GitDataClient, type Head, type TreeEntry } from './gitData.js';
 
 export interface GithubBrowserBackendOptions { owner: string; repo: string; branch: string; sitePath: string; codeRepos: CodeRepoRef[]; token: string | null; fetch?: typeof fetch; apiRoot?: string }
 
-const today = (): string => new Date().toISOString().slice(0, 10);
 /** Retries after a branch-moved rejection (another commit landed between snapshot and commit). */
 const BRANCH_MOVED_RETRIES = 2;
 const isBranchMoved = (e: unknown): boolean => e instanceof ContentError && e.code === 'CONFLICT' && (e.details as { reason?: string } | undefined)?.reason === 'branch-moved';
@@ -39,7 +38,7 @@ export class GithubBrowserBackend implements ContentBackend {
 
   /**
    * Runs a snapshot -> plan -> commit operation; when the branch moved in between, starts over from a new
-   * snapshot (which re-checks etags and re-plans the generated files), at most BRANCH_MOVED_RETRIES times.
+   * snapshot (which re-checks etags), at most BRANCH_MOVED_RETRIES times.
    */
   private async withRetry<T>(op: () => Promise<T>): Promise<T> {
     for (let attempt = 0; ; attempt++) {
@@ -49,14 +48,14 @@ export class GithubBrowserBackend implements ContentBackend {
     }
   }
 
-  /** Bundle-relative markdown + manifest for a version, from a tree snapshot. */
+  /** Docs-relative Markdown files of a version, from a tree snapshot. */
   private async loadBundle(version: VersionId, entries: TreeEntry[]): Promise<Record<string, string>> {
     const prefix = this.bundlePrefix(version);
     const files: Record<string, string> = {};
     for (const e of entries) {
       if (!e.path.startsWith(prefix)) continue;
       const rel = e.path.slice(prefix.length);
-      if (rel.endsWith('.md') || rel === 'manifest.json') files[rel] = await this.git.getBlobText(e.sha);
+      if (rel.endsWith('.md')) files[rel] = await this.git.getBlobText(e.sha);
     }
     return files;
   }
@@ -74,7 +73,7 @@ export class GithubBrowserBackend implements ContentBackend {
   async listPages(version: VersionId): Promise<PageSummary[]> {
     const { entries } = await this.snapshot();
     const files = await this.loadBundle(version, entries);
-    return analyzeBundle(files).pages.filter((p) => p.meta).map((p) => ({ path: p.path, title: p.meta!.title, description: p.meta!.description, type: p.meta!.type, tags: p.meta!.tags }));
+    return listDocPages(files).map(({ path, title, description, type, tags }) => ({ path, title, description, type, tags }));
   }
 
   async readPage(version: VersionId, pagePath: string): Promise<PageContent> {
@@ -87,15 +86,14 @@ export class GithubBrowserBackend implements ContentBackend {
 
   private async commitChanges(version: VersionId, changes: PageChange[], opts: MutationOptions, { head, entries }: Snapshot): Promise<WriteResult> {
     if (isFrozen(version)) throw new ContentError('FROZEN', `Version ${version} is frozen; edit the Latest docs instead`);
-    const files = await this.loadBundle(version, entries);
-    const cs = planPageChanges(files, changes, { codeRepos: this.opts.codeRepos, author: opts.author.name, message: opts.message, date: today() });
+    const cs = planPageChanges(changes);
     const prefix = this.bundlePrefix(version);
     const writes: Record<string, string> = {};
     for (const [p, t] of Object.entries(cs.writes)) writes[`${prefix}${p}`] = t;
     const sha = await this.git.commitFiles(this.opts.branch, writes, cs.deletes.map((d) => `${prefix}${d}`), opts.message, opts.author, { expectedParent: head });
     const last = changes.filter((c) => c.text !== null).at(-1);
     const etag = last ? (await this.snapshot()).entries.find((x) => x.path === `${prefix}${last.path}`)?.sha ?? '' : '';
-    return { commitSha: sha, commitUrl: `https://github.com/${this.opts.owner}/${this.opts.repo}/commit/${sha}`, etag, regenerated: cs.regenerated };
+    return { commitSha: sha, commitUrl: `https://github.com/${this.opts.owner}/${this.opts.repo}/commit/${sha}`, etag };
   }
 
   async writePage(version: VersionId, pagePath: string, text: string, opts: WriteOptions): Promise<WriteResult> {
@@ -142,7 +140,7 @@ export class GithubBrowserBackend implements ContentBackend {
     // One added file on top of whatever main is: when another commit lands meanwhile, simply try again.
     const sha = await this.withRetry(() => this.git.commitFiles(this.opts.branch, { [`${this.sitePrefix()}${STATIC_DIR}/${assetPath}`]: bytes }, [], opts.message, opts.author));
     const asset: AssetInfo = { path: assetPath, url: `/${assetPath}`, size: bytes.byteLength, kind: assetKind(assetPath) };
-    return { commitSha: sha, commitUrl: `https://github.com/${this.opts.owner}/${this.opts.repo}/commit/${sha}`, etag: '', regenerated: [], asset };
+    return { commitSha: sha, commitUrl: `https://github.com/${this.opts.owner}/${this.opts.repo}/commit/${sha}`, etag: '', asset };
   }
 
   async listAssets(): Promise<AssetInfo[]> {

@@ -55,7 +55,7 @@ describeContentBackendContract('LocalFolderBackend + WorkingTreeCommitter', asyn
 }, { commits: false, publishes: false });
 
 describe('LocalFolderBackend + WorkingTreeCommitter', () => {
-  it('writes the page and regenerated files without committing', async () => {
+  it('writes the page without committing', async () => {
     const h = await makeLocalHarness();
     const backend = new LocalFolderBackend({ siteDir: h.siteDir, codeRepos: MINI_CODE_REPOS, committer: new WorkingTreeCommitter() });
     const repo = path.dirname(h.siteDir);
@@ -64,7 +64,7 @@ describe('LocalFolderBackend + WorkingTreeCommitter', () => {
     const res = await backend.writePage('current', 'systems/inventory.md', page.text.replace('Explains how items are stored', 'Explains how stacks are stored'), { message: 'Edit', author, expectedEtag: page.etag });
     expect(res.commitSha).toBe('');
     expect(await commitCount(repo)).toBe(before);
-    expect(await h.readFile('docs/manifest.json')).toContain('Explains how stacks are stored');
+    expect(await h.readFile('docs/systems/inventory.md')).toContain('Explains how stacks are stored');
     expect(await git(repo, 'status', '--porcelain')).toContain('site/docs/systems/inventory.md');
     await h.cleanup?.();
   });

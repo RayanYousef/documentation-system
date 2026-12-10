@@ -3,7 +3,7 @@
 import { COMMENTS_SCHEMA, ContentError, commentsFileName, type CommentAuthor, type CommentEntry, type CommentThread, type CommentsFile } from '@platform/contracts';
 import { assertPagePath } from '../layout.js';
 
-/** Folder of the comment files, relative to the site folder (a sibling of docs/, outside the OKF bundle). */
+/** Folder of the comment files, relative to the site folder (a sibling of docs/). */
 export const COMMENTS_DIR = 'comments';
 
 /** "systems/inventory.md" -> "comments/systems/inventory.json" (relative to the site folder). Throws VALIDATION for a bad page path. */

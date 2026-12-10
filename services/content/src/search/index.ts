@@ -1,15 +1,14 @@
 import { create, insert, search, save, load } from '@orama/orama';
 import type { SearchHit } from '@platform/contracts';
-import { analyzeBundle } from '@platform/okf-core';
+import { listDocPages } from '../pages/pages.js';
 
 const schema = { path: 'string', title: 'string', description: 'string', type: 'string', tags: 'string', body: 'string' } as const;
 
-/** Build a serialisable Orama index over every concept page (frontmatter + first 2000 body chars). */
+/** Build a serialisable Orama index over every doc page (header fields + first 2000 body chars). */
 export async function buildSearchIndex(files: Record<string, string>): Promise<unknown> {
   const db = create({ schema });
-  for (const p of analyzeBundle(files).pages) {
-    if (!p.meta) continue;
-    await insert(db, { path: p.path, title: p.meta.title, description: p.meta.description, type: p.meta.type, tags: p.meta.tags.join(' '), body: p.body.slice(0, 2000) });
+  for (const p of listDocPages(files)) {
+    await insert(db, { path: p.path, title: p.title, description: p.description, type: p.type, tags: p.tags.join(' '), body: p.body.slice(0, 2000) });
   }
   return save(db);
 }

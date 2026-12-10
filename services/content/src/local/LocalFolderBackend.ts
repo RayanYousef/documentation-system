@@ -5,8 +5,8 @@ import {
   type AssetInfo, type AssetRef, type CodeRepoRef, type ContentBackend, type MutationOptions, type PageContent,
   type PageSummary, type PublishResult, type SearchHit, type VersionId, type VersionInfo, type WriteOptions, type WriteResult,
 } from '@platform/contracts';
-import { analyzeBundle } from '@platform/okf-core';
-import { readBundle, writeFiles } from '@platform/okf-core/node';
+import { listDocPages } from '../pages/pages.js';
+import { readDocs, writeFiles } from './docsFolder.js';
 import { versionDir, isFrozen, assetKind, STATIC_DIR, ASSET_DIRS, assertPagePath, assertAssetPath } from '../layout.js';
 import { planPageChanges, contentEtag, type PageChange } from '../writePipeline.js';
 import { planPublish } from '../publishPipeline.js';
@@ -24,7 +24,6 @@ export interface LocalFolderBackendOptions {
 }
 
 const exists = (p: string): Promise<boolean> => access(p).then(() => true, () => false);
-const today = (): string => new Date().toISOString().slice(0, 10);
 
 /** Filesystem + git CLI backend for development, tests and the e2e. */
 export class LocalFolderBackend implements ContentBackend {
@@ -48,8 +47,8 @@ export class LocalFolderBackend implements ContentBackend {
   }
 
   async listPages(version: VersionId): Promise<PageSummary[]> {
-    const files = await readBundle(this.bundleDir(version));
-    return analyzeBundle(files).pages.filter((p) => p.meta).map((p) => ({ path: p.path, title: p.meta!.title, description: p.meta!.description, type: p.meta!.type, tags: p.meta!.tags }));
+    const files = await readDocs(this.bundleDir(version));
+    return listDocPages(files).map(({ path, title, description, type, tags }) => ({ path, title, description, type, tags }));
   }
 
   async readPage(version: VersionId, pagePath: string): Promise<PageContent> {
@@ -63,14 +62,13 @@ export class LocalFolderBackend implements ContentBackend {
   private async commitChanges(version: VersionId, changes: PageChange[], opts: MutationOptions): Promise<WriteResult> {
     if (isFrozen(version)) throw new ContentError('FROZEN', `Version ${version} is frozen; edit the Latest docs instead`);
     const dir = this.bundleDir(version);
-    const files = await readBundle(dir);
-    const cs = planPageChanges(files, changes, { codeRepos: this.opts.codeRepos, author: opts.author.name, message: opts.message, date: today() });
+    const cs = planPageChanges(changes);
     await writeFiles(dir, cs.writes);
     for (const d of cs.deletes) await rm(path.join(dir, ...d.split('/')), { force: true });
     const sha = await this.committer.commit(this.opts.siteDir, opts.message, opts.author);
     this.searchCache.delete(version);
     const last = changes.filter((c) => c.text !== null).at(-1);
-    return { commitSha: sha, commitUrl: null, etag: last?.text ? contentEtag(last.text) : '', regenerated: cs.regenerated };
+    return { commitSha: sha, commitUrl: null, etag: last?.text ? contentEtag(last.text) : '' };
   }
 
   async writePage(version: VersionId, pagePath: string, text: string, opts: WriteOptions): Promise<WriteResult> {
@@ -106,7 +104,7 @@ export class LocalFolderBackend implements ContentBackend {
     await writeFile(abs, bytes);
     const sha = await this.committer.commit(this.opts.siteDir, opts.message, opts.author);
     const asset: AssetInfo = { path: assetPath, url: `/${assetPath}`, size: bytes.byteLength, kind: assetKind(assetPath) };
-    return { commitSha: sha, commitUrl: null, etag: '', regenerated: [], asset };
+    return { commitSha: sha, commitUrl: null, etag: '', asset };
   }
 
   async listAssets(): Promise<AssetInfo[]> {
@@ -128,7 +126,7 @@ export class LocalFolderBackend implements ContentBackend {
 
   async search(version: VersionId, query: string): Promise<SearchHit[]> {
     let raw = this.searchCache.get(version);
-    if (!raw) { raw = await buildSearchIndex(await readBundle(this.bundleDir(version))); this.searchCache.set(version, raw); }
+    if (!raw) { raw = await buildSearchIndex(await readDocs(this.bundleDir(version))); this.searchCache.set(version, raw); }
     return searchRaw(raw, query);
   }
 
@@ -136,7 +134,7 @@ export class LocalFolderBackend implements ContentBackend {
     if (!this.committer.createsCommits) throw new ContentError('FORBIDDEN', 'Publishing needs a git commit; run it from the CLI');
     const pins: Record<string, string> = {};
     for (const r of this.opts.codeRepos) pins[repoKey(r)] = await (this.opts.resolveRef ?? defaultResolveRef(this.opts.fetch))(r);
-    const latest = await readBundle(this.bundleDir(CURRENT_VERSION));
+    const latest = await readDocs(this.bundleDir(CURRENT_VERSION));
     const plan = planPublish(latest, version, await this.versionsJson(), this.opts.codeRepos, pins, new Date().toISOString());
     await writeFiles(this.opts.siteDir, plan.writes);
     const sha = await this.committer.commit(this.opts.siteDir, opts.message, opts.author);
