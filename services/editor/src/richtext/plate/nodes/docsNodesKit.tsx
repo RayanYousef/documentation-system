@@ -1,4 +1,4 @@
-// Plate plugins for our own blocks: manifest components, generated okf blocks, comments,
+// Plate plugins for our own blocks: manifest components, comments,
 // admonitions and images. Normalizers keep the shape Tabs > TabItem > blocks.
 import { CalloutPlugin } from '@platejs/callout/react';
 import { ElementApi, KEYS, PathApi, TextApi, type Descendant, type NodeEntry, type Path, type SlateEditor, type TElement } from 'platejs';
@@ -8,7 +8,6 @@ import { GenericJsxContainerElement, GenericJsxVoidElement } from './GenericJsxE
 import { ImageElement } from './ImageElement.js';
 import { DOCS_KEYS } from './keys.js';
 import { MdxCommentElement, MdxInlineCommentElement } from './MdxCommentElement.js';
-import { OkfGeneratedElement } from './OkfGeneratedElement.js';
 import { TabItemElement } from './TabItemElement.js';
 import { TabsElement } from './TabsElement.js';
 import { ViewerElement } from './ViewerElement.js';
@@ -23,17 +22,6 @@ function wrapInlineChildren(editor: SlateEditor, [node, path]: NodeEntry<TElemen
   const i = node.children.findIndex((c) => !isBlockNode(editor, c));
   if (i < 0) return false;
   editor.tf.wrapNodes({ type: KEYS.p, children: [] }, { at: [...path, i] });
-  return true;
-}
-
-/**
- * A generated okf block stays an HTML comment pair, which is not valid MDX inside a component. When one is
- * dragged or pasted into a TabItem or a generic container, move it out to just after `outside`.
- */
-function moveOkfOut(editor: SlateEditor, [node, path]: NodeEntry<TElement>, outside: Path): boolean {
-  const i = node.children.findIndex((c) => ElementApi.isElement(c) && c.type === DOCS_KEYS.okfGenerated);
-  if (i < 0) return false;
-  editor.tf.moveNodes({ at: [...path, i], to: PathApi.next(outside) });
   return true;
 }
 
@@ -72,7 +60,7 @@ export const TabsPlugin = createPlatePlugin({ key: DOCS_KEYS.tabs, node: { isEle
 );
 
 /**
- * A TabItem holds blocks (no okf block) and lives in a Tabs block (one outside Tabs gets wrapped in a new Tabs).
+ * A TabItem holds blocks and lives in a Tabs block (one outside Tabs gets wrapped in a new Tabs).
  * Only one tab of a group can be the default: the site shows the first tab marked `default`, so making another
  * tab the default (the checkbox in its props) clears the mark on the others.
  */
@@ -101,7 +89,6 @@ export const TabItemPlugin = createPlatePlugin({ key: DOCS_KEYS.tabItem, node: {
             editor.tf.wrapNodes({ type: DOCS_KEYS.tabs, children: [] }, { at: path });
             return;
           }
-          if (moveOkfOut(editor, entry as NodeEntry<TElement>, parent[1])) return;
           if (wrapInlineChildren(editor, entry as NodeEntry<TElement>)) return;
         }
         normalizeNode(entry, options);
@@ -111,22 +98,20 @@ export const TabItemPlugin = createPlatePlugin({ key: DOCS_KEYS.tabItem, node: {
 );
 
 export const JsxVoidPlugin = createPlatePlugin({ key: DOCS_KEYS.jsxVoid, node: { isElement: true, isVoid: true, component: GenericJsxVoidElement } });
-/** A generic container holds blocks (no okf block). */
+/** A generic container holds blocks. */
 export const JsxContainerPlugin = createPlatePlugin({ key: DOCS_KEYS.jsxContainer, node: { isElement: true, component: GenericJsxContainerElement } }).overrideEditor(
   ({ editor, tf: { normalizeNode } }) => ({
     transforms: {
       normalizeNode(entry, options) {
         const [node] = entry;
         if (ElementApi.isElement(node) && node.type === DOCS_KEYS.jsxContainer) {
-          const el = entry as NodeEntry<TElement>;
-          if (moveOkfOut(editor, el, el[1]) || wrapInlineChildren(editor, el)) return;
+          if (wrapInlineChildren(editor, entry as NodeEntry<TElement>)) return;
         }
         normalizeNode(entry, options);
       },
     },
   }),
 );
-export const OkfGeneratedPlugin = createPlatePlugin({ key: DOCS_KEYS.okfGenerated, node: { isElement: true, isVoid: true, component: OkfGeneratedElement } });
 export const MdxCommentPlugin = createPlatePlugin({ key: DOCS_KEYS.mdxComment, node: { isElement: true, isVoid: true, component: MdxCommentElement } });
 export const MdxInlineCommentPlugin = createPlatePlugin({
   key: DOCS_KEYS.mdxInlineComment,
@@ -143,7 +128,6 @@ export const DocsNodesKit = [
   TabItemPlugin,
   JsxVoidPlugin,
   JsxContainerPlugin,
-  OkfGeneratedPlugin,
   MdxCommentPlugin,
   ImagePlugin,
   CalloutPlugin.withComponent(CalloutElement),

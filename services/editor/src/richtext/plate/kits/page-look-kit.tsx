@@ -6,7 +6,6 @@ import { KEYS, type AnyPluginConfig } from 'platejs';
 import { DOCS_KEYS } from '../nodes/keys.js';
 import { PageCalloutElement } from '../page/PageCalloutElement.js';
 import { PageCodeBlockElement } from '../page/PageCodeBlockElement.js';
-import { PageOkfGeneratedElement } from '../page/PageOkfGeneratedElement.js';
 import { PageTabItemElement, PageTabsElement } from '../page/PageTabsElement.js';
 import { PageBlockquoteElement, PageH1Element, PageH2Element, PageH3Element, PageH4Element, PageH5Element, PageH6Element, PageHrElement, PageParagraphElement } from '../page/PageTextElements.js';
 import { PageViewerElement } from '../page/PageViewerElement.js';
@@ -28,7 +27,6 @@ export const PAGE_LOOK_COMPONENTS: Readonly<Record<string, ComponentType<never>>
   [DOCS_KEYS.tabItem]: PageTabItemElement,
   [DOCS_KEYS.modelViewer]: PageViewerElement,
   [DOCS_KEYS.fbxViewer]: PageViewerElement,
-  [DOCS_KEYS.okfGenerated]: PageOkfGeneratedElement,
 };
 
 interface Extendable { key: string; extend?: (config: () => { node: { component: ComponentType<never> }; render: { node: ComponentType<never> } }) => AnyPluginConfig }

@@ -3,8 +3,7 @@
 //
 // What it adds on top of @platejs/markdown:
 // - Manifest components (ModelViewer, FbxViewer, Tabs, TabItem, generic): see componentRules.ts.
-// - <!-- okf:* --> ... <!-- /okf:* -->: kept byte-exact as one read-only block.
-// - Other <!-- comments -->: kept as hidden blocks.
+// - <!-- comments -->: kept as hidden blocks.
 // - :::note (and tip/info/caution/danger) admonitions: Plate callout.
 // - Accidental text directives like `site:build`: kept as plain text.
 // - GFM table column alignment and code fence meta (```ts title="x") kept.
@@ -22,20 +21,8 @@ import { contentCompare } from './compareMarkdown.js';
 import { componentRules, componentTags } from './componentRules.js';
 import { findUnsupported, type SupportedTags } from './supportedSyntax.js';
 
-// ---------- generated okf blocks (kept byte-exact) ----------
-const OKF_BLOCK = /<!-- okf:index -->[\s\S]*?<!-- \/okf:index -->/g;
-// Any generated pair: <!-- okf:index --> ... <!-- /okf:index -->, <!-- okf:codemap --> ... <!-- /okf:codemap -->
-const OKF_START = /^<!-- okf:([a-z-]+) -->$/;
-export const OKF_TAG = 'OkfGenerated';
 const COMMENT = /^<!--([\s\S]*?)-->$/;
 const JS_COMMENT = /^\s*\/\*([\s\S]*)\*\/\s*$/;
-
-const toBase64 = (s: string) => {
-  let bin = '';
-  for (const b of new TextEncoder().encode(s)) bin += String.fromCharCode(b);
-  return btoa(bin);
-};
-const fromBase64 = (s: string) => new TextDecoder().decode(Uint8Array.from(atob(s), (c) => c.charCodeAt(0)));
 
 // Plain CommonMark parser, used only to find HTML comments with exact positions.
 // It knows code spans and fences, so comments shown inside code are never touched.
@@ -49,30 +36,12 @@ const end = (n: LocNode) => n.position?.end.offset ?? 0;
 /**
  * Get the body ready for Plate's MDX parser. We call Plate with `withoutMdx: true`, because Plate's
  * own `htmlToJsx` pre-pass rewrites tags everywhere, even inside inline code and code fences.
- * Instead we do the one thing we need:
- * - each `<!-- okf:x -->` ... `<!-- /okf:x -->` block -> one `<OkfGenerated raw="base64" />` line
- * - any other HTML comment outside code -> an MDX comment expression
+ * Instead we do the one thing we need: an HTML comment outside code -> an MDX comment expression.
  */
 export function prepareBody(body: string): string {
   const tree = locateParser.parse(body) as LocNode;
   const edits: Edit[] = [];
-  const kids = tree.children ?? [];
-  const inOkf = new Set<LocNode>();
-  for (let i = 0; i < kids.length; i++) {
-    const n = kids[i]!;
-    const marker = n.type === 'html' ? OKF_START.exec((n.value ?? '').trim()) : null;
-    if (!marker) continue;
-    const endMarker = `<!-- /okf:${marker[1]} -->`;
-    const j = kids.findIndex((m, k) => k > i && m.type === 'html' && (m.value ?? '').trim() === endMarker);
-    if (j < 0) continue;
-    const from = start(n);
-    const to = end(kids[j]!);
-    edits.push({ start: from, end: to, text: `<${OKF_TAG} raw="${toBase64(body.slice(from, to))}" />` });
-    for (let k = i; k <= j; k++) inOkf.add(kids[k]!);
-    i = j;
-  }
   const walk = (node: LocNode) => {
-    if (inOkf.has(node)) return;
     const m = node.type === 'html' ? COMMENT.exec((node.value ?? '').trim()) : null;
     if (m) {
       edits.push({ start: start(node), end: end(node), text: `{/*${m[1]}*/}` });
@@ -127,7 +96,7 @@ export type Bullet = '*' | '-' | '+';
 /** Pages use either `*` or `-`, never both. Keep the page's own marker. Default `*` (what the previous editor wrote). */
 export function detectBulletMarker(body: string): Bullet {
   let inFence = false;
-  for (const line of body.replace(OKF_BLOCK, '').split('\n')) {
+  for (const line of body.split('\n')) {
     if (/^\s*(```|~~~)/.test(line)) inFence = !inFence;
     if (inFence) continue;
     const m = /^ {0,3}([*+-])[ \t]+\S/.exec(line);
@@ -166,16 +135,7 @@ const defaults = defaultRules as Required<Pick<MdRules, 'a' | 'table'>>;
 
 /** Rules that do not depend on the components manifest. */
 export const staticDocsRules: MdRules = {
-  // generated okf block: opaque, read-only, written back byte-exact
-  [OKF_TAG]: {
-    deserialize: (mdastNode: MdxJsxFlowElement): TElement => {
-      const rawAttr = mdastNode.attributes.find((a) => a.type === 'mdxJsxAttribute' && a.name === 'raw');
-      return { type: DOCS_KEYS.okfGenerated, raw: fromBase64(typeof rawAttr?.value === 'string' ? rawAttr.value : ''), children: [{ text: '' }] };
-    },
-  },
-  [DOCS_KEYS.okfGenerated]: { serialize: (node: TElement) => ({ type: 'html', value: String(node.raw ?? '') }) },
-
-  // any other <!-- comment -->. prepareBody turns it into {/* comment */} before parsing.
+  // a <!-- comment -->. prepareBody turns it into {/* comment */} before parsing.
   mdxFlowExpression: {
     deserialize: (mdastNode: ExpressionNode): TElement => ({ type: DOCS_KEYS.mdxComment, value: mdastNode.value, children: [{ text: '' }] }),
   },
@@ -300,7 +260,7 @@ export function buildDocsMarkdown(manifest: ComponentsManifest): DocsMarkdown {
   return {
     rules: { ...staticDocsRules, ...componentRules(manifest) },
     // `br`: Plate writes a line break inside a table cell as <br/> (Markdown has no other way), and reads it back.
-    tags: { flow: new Set([...flow, OKF_TAG]), voids: new Set([...voids, OKF_TAG]), text: new Set(['u', 'br']), tabs, tabItems },
+    tags: { flow, voids, text: new Set(['u', 'br']), tabs, tabItems },
   };
 }
 

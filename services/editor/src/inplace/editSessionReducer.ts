@@ -2,7 +2,7 @@
 //   checking-session -> signing-in -> loading -> editing <-> saving -> (exit) | conflict | editing (error)
 // Everything the edit bar and the page content show is derived from this state.
 import type { Identity, Session } from '@platform/contracts';
-import type { Problem } from '@platform/okf-core';
+import type { PageProblem } from '@platform/contracts';
 import { readFields, splitDocument, type FrontmatterFields } from '../frontmatter/yamlDoc.js';
 import type { EditingMode } from './composeDocument.js';
 
@@ -32,7 +32,7 @@ export interface EditState {
   bodyKey: number;
   dirty: boolean;
   message: string;
-  problems: Problem[];
+  problems: PageProblem[];
   status: Status | null;
   error: string;
   /** My version of the file when a save hit a conflict. */
@@ -52,7 +52,7 @@ export type EditAction =
   | { type: 'to-visual' }
   | { type: 'parse-failed' }
   | { type: 'save-start' }
-  | { type: 'save-failed'; error: string; problems?: Problem[] }
+  | { type: 'save-failed'; error: string; problems?: PageProblem[] }
   | { type: 'conflict'; mine: string; error: string }
   | { type: 'status'; status: Status | null }
   | { type: 'saved'; text: string; etag: string };

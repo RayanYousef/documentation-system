@@ -5,8 +5,7 @@
 // Save commits through ContentBackend.writePage (expected etag = the loaded version) and hands the saved
 // text back to the site with onExit({ saved }).
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { ContentError, CURRENT_VERSION, type ComponentsManifest, type Identity } from '@platform/contracts';
-import { validatePage, type Problem } from '@platform/okf-core';
+import { ContentError, CURRENT_VERSION, type ComponentsManifest, type Identity, type PageProblem } from '@platform/contracts';
 import type { EditablePage, InPlaceHost } from '../host.js';
 import { BodyEditor } from '../components/BodyEditor.js';
 import { NewPageDialog } from '../components/NewPageDialog.js';
@@ -19,7 +18,6 @@ import type { RichTextHandle } from '../richtext/index.js';
 import { RichTextSkinProvider, type RichTextSkin } from '../richtext/skin.js';
 import { composeDocument, type EditingMode } from './composeDocument.js';
 import { EditBar } from './EditBar.js';
-import { folderIntroProblem } from './folderIntroGuard.js';
 import { InlineTitle } from './InlineTitle.js';
 import { InPlaceContext, type InPlaceSession } from './InPlaceContext.js';
 import { PageActionsMenu, type PageAction } from './PageActionsMenu.js';
@@ -30,7 +28,7 @@ import { SignInDialog } from './SignInDialog.js';
 import { drafts, forgetVerifiedSessions, rememberVerified, useEditSession } from './useEditSession.js';
 import { DISCARD_PROMPT, useUnsavedGuard } from './useUnsavedGuard.js';
 
-export interface SavedResult { text: string; commitSha: string; commitUrl: string | null; regenerated: string[] }
+export interface SavedResult { text: string; commitSha: string; commitUrl: string | null }
 export interface InPlaceExit {
   /** The page was saved; `text` is what was written. */
   saved?: SavedResult;
@@ -104,19 +102,15 @@ export function InPlaceEditor({ host, page, skin, onExit }: InPlaceEditorProps) 
   const save = async () => {
     if (!session || state.phase !== 'editing') return;
     const next = compose();
-    const intro = page.isIndex ? folderIntroProblem(state.loaded, next) : null;
-    if (intro) { dispatch({ type: 'save-failed', error: intro }); return; }
-    const local: Problem[] = page.isIndex ? [] : validatePage(page.path, next, { codeRepos: host.config.codeRepos });
-    if (local.length) { dispatch({ type: 'save-failed', error: 'Fix the problems below before saving.', problems: local }); return; }
     dispatch({ type: 'save-start' });
     try {
       const res = await session.backend.writePage(CURRENT_VERSION, page.path, next, { message: state.message.trim() || defaultMessage, author: authorOf(session.identity), expectedEtag: state.etag });
       if (host.mode === 'github') pendingEdits.save(page.path, { text: next, commitSha: res.commitSha, commitUrl: res.commitUrl, buildSha: host.buildSha, savedAt: Date.now() });
       dispatch({ type: 'saved', text: next, etag: res.etag }); // clean again: releases the unsaved-changes guard
-      exit({ saved: { text: next, commitSha: res.commitSha, commitUrl: res.commitUrl ?? (res.commitSha ? host.urls.commitUrl(res.commitSha) : null), regenerated: res.regenerated } });
+      exit({ saved: { text: next, commitSha: res.commitSha, commitUrl: res.commitUrl ?? (res.commitSha ? host.urls.commitUrl(res.commitSha) : null) } });
     } catch (e) {
       if (e instanceof ContentError && e.code === 'CONFLICT') dispatch({ type: 'conflict', mine: next, error: `${e.message}.` });
-      else dispatch({ type: 'save-failed', error: (e as Error).message, problems: e instanceof ContentError && e.code === 'VALIDATION' && Array.isArray(e.details) ? (e.details as Problem[]) : [] });
+      else dispatch({ type: 'save-failed', error: (e as Error).message, problems: e instanceof ContentError && e.code === 'VALIDATION' && Array.isArray(e.details) ? (e.details as PageProblem[]) : [] });
     }
   };
 

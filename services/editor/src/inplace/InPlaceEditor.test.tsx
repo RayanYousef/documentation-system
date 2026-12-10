@@ -6,7 +6,6 @@ import { EditorView } from '@codemirror/view';
 import { AuthError, ContentError, type AuthProvider, type ContentBackend, type Identity, type PageContent, type PlatformConfig, type Session, type WriteOptions } from '@platform/contracts';
 import type { EditablePage, InPlaceHost, SessionStore } from '../host.js';
 import { InPlaceEditor, type InPlaceExit } from './InPlaceEditor.js';
-import { GENERATED_BLOCK_CHANGED } from './folderIntroGuard.js';
 import { pendingEdits } from './pendingEdits.js';
 import { drafts, forgetVerifiedSessions } from './useEditSession.js';
 import { DISCARD_PROMPT } from './useUnsavedGuard.js';
@@ -25,7 +24,7 @@ beforeAll(() => {
 
 const RESOURCE = 'resource: https://github.com/o/r/blob/main/Assets/Inventory.cs';
 const PAGE = `---\ntitle: Inventory\ndescription: Explains how items are stored.\ntype: system\n${RESOURCE}\n---\n\nItems stack.\n`;
-const INDEX = '---\ntitle: Systems\n---\n\nIntro.\n\n<!-- okf:index -->\n## Pages\n* [Inventory](inventory.md) - Explains how items are stored.\n<!-- /okf:index -->\n';
+const INDEX = '---\ntitle: Systems\n---\n\nIntro.\n';
 const SESSION: Session = { provider: 'mock', token: 'mock.tok', createdAt: '2026-10-09T00:00:00Z' };
 const IDENTITY: Identity = { name: 'Mira', login: 'mira', email: 'mira@example.com', role: 'editor' };
 
@@ -42,11 +41,11 @@ function fakeBackend(files: Record<string, string>) {
     writePage: vi.fn(async (_v: string, path: string, text: string, opts: WriteOptions) => {
       if (opts.expectedEtag && opts.expectedEtag !== etag(path)) throw new ContentError('CONFLICT', `${path} changed since you loaded it`);
       files[path] = text; versions[path]! += 1;
-      return { commitSha: 'abcdef1234567890', commitUrl: 'https://github.com/o/r/commit/abcdef1234567890', etag: etag(path), regenerated: ['manifest.json', 'log.md'] };
+      return { commitSha: 'abcdef1234567890', commitUrl: 'https://github.com/o/r/commit/abcdef1234567890', etag: etag(path) };
     }),
-    createPage: vi.fn(async () => ({ commitSha: 'c1', commitUrl: null, etag: 'e', regenerated: [] })),
-    renamePage: vi.fn(async () => ({ commitSha: 'c2', commitUrl: null, etag: 'e', regenerated: [] })),
-    deletePage: vi.fn(async () => ({ commitSha: 'c3', commitUrl: null, etag: '', regenerated: [] })),
+    createPage: vi.fn(async () => ({ commitSha: 'c1', commitUrl: null, etag: 'e' })),
+    renamePage: vi.fn(async () => ({ commitSha: 'c2', commitUrl: null, etag: 'e' })),
+    deletePage: vi.fn(async () => ({ commitSha: 'c3', commitUrl: null, etag: '' })),
     publishVersion: vi.fn(async (v: string) => ({ version: v, tag: `docs-v${v}`, commitSha: 'c4c4c4c4', pins: {} })),
     listVersions: vi.fn(async () => [{ id: 'current', label: 'Latest', frozen: false }, { id: '1.0.0', label: '1.0.0', frozen: true }]),
     listPages: vi.fn(async () => [{ path: 'systems/inventory.md', title: 'Inventory', description: '', type: 'system', tags: [] }]),
@@ -201,7 +200,7 @@ describe('InPlaceEditor: editing and saving', () => {
     await click(button('Save'));
     const expected = PAGE.replace('title: Inventory\n', 'title: Inventory and stacks\n');
     expect(backend.writePage).toHaveBeenCalledWith('current', 'systems/inventory.md', expected, { message: 'Rename the inventory page', author: { name: 'Mira', email: 'mira@example.com' }, expectedEtag: 'v1' });
-    expect(onExit).toHaveBeenCalledWith({ saved: { text: expected, commitSha: 'abcdef1234567890', commitUrl: 'https://github.com/o/r/commit/abcdef1234567890', regenerated: ['manifest.json', 'log.md'] } });
+    expect(onExit).toHaveBeenCalledWith({ saved: { text: expected, commitSha: 'abcdef1234567890', commitUrl: 'https://github.com/o/r/commit/abcdef1234567890' } });
     expect(pendingEdits.get('systems/inventory.md', host.buildSha)).toMatchObject({ text: expected, commitSha: 'abcdef1234567890' });
   });
 
@@ -244,22 +243,14 @@ describe('InPlaceEditor: editing and saving', () => {
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith(expect.stringContaining('title: Mine'));
   });
 
-  it('shows validation problems instead of saving', async () => {
+  it('shows the backend VALIDATION details and keeps the editor open', async () => {
     const { backend } = await signedIn({ 'systems/inventory.md': PAGE });
-    await click(button('Page settings'));
-    await type(byLabel('description') ?? q<HTMLInputElement>('.ped-frontmatter input[placeholder^="One sentence"]')!, '');
-    await click(button('Save'));
-    expect(backend.writePage).not.toHaveBeenCalled();
-    expect(q('.ped-problems')!.textContent).toContain('missing "description"');
-  });
-
-  it('shows the backend VALIDATION details', async () => {
-    const { backend } = await signedIn({ 'systems/inventory.md': PAGE });
-    backend.writePage.mockRejectedValueOnce(new ContentError('VALIDATION', 'Bundle has 1 problem(s) after this change', [{ file: 'systems/index.md', rule: 'link', message: 'broken link -> x.md' }]));
+    backend.writePage.mockRejectedValueOnce(new ContentError('VALIDATION', 'Page has 1 problem(s)', [{ file: 'systems/inventory.md', rule: 'frontmatter', message: 'missing "title"' }]));
     await type(byLabel('Page title'), 'X');
     await click(button('Save'));
-    expect(q('.ped-problems')!.textContent).toContain('broken link -> x.md');
-    expect(q('[data-testid="edit-status"]')!.textContent).toContain('Bundle has 1 problem(s)');
+    expect(q('.ped-problems')!.textContent).toContain('missing "title"');
+    expect(q('[data-testid="edit-status"]')!.textContent).toContain('Page has 1 problem(s)');
+    expect(button('Save')).toBeDefined();
   });
 
   it('Cancel when clean exits silently; when dirty it asks and stays on No', async () => {
@@ -339,19 +330,13 @@ describe('InPlaceEditor: editing and saving', () => {
 });
 
 describe('InPlaceEditor: folder intros', () => {
-  it('shows the inline title but no Page settings; refuses a changed generated block', async () => {
+  it('shows the inline title but no Page settings', async () => {
     const backend = fakeBackend({ 'systems/index.md': INDEX });
     const h = makeHost(backend);
     h.sessionStore.preset(SESSION);
     await mount(h.host, systems);
     expect(byLabel('Page title').value).toBe('Systems');
     expect(button('Page settings')).toBeUndefined();
-    expect(q('[data-testid="okf-generated"]')).not.toBeNull();
-    await click(button('Raw'));
-    await typeRaw(INDEX.replace('- Explains how items are stored.', '- Edited by hand.'));
-    await click(button('Save'));
-    expect(backend.writePage).not.toHaveBeenCalled();
-    expect(q('[data-testid="edit-status"]')!.textContent).toBe(GENERATED_BLOCK_CHANGED);
   });
 
   it('saves an intro change with "Update <path> intro"', async () => {

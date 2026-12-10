@@ -9,7 +9,7 @@ import remarkParse from 'remark-parse';
 import { unified } from 'unified';
 
 export interface SupportedTags {
-  /** JSX tags allowed as blocks (manifest components and the generated okf block). */
+  /** JSX tags allowed as blocks (manifest components). */
   flow: ReadonlySet<string>;
   /** Of those, the ones that must not have children. */
   voids: ReadonlySet<string>;

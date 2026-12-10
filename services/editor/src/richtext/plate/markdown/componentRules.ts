@@ -47,7 +47,7 @@ export function componentTags(manifest: ComponentsManifest): { flow: Set<string>
   return { flow, voids, tabs, tabItems };
 }
 
-/** One `<!-- x -->` comment and nothing else (a generated okf block holds several, and is left alone). */
+/** One `<!-- x -->` comment and nothing else. */
 const HTML_COMMENT = /^<!--((?:(?!-->)[\s\S])*)-->$/;
 /** mdast parents whose children are inline (phrasing) content. */
 const PHRASING_PARENTS = new Set(['paragraph', 'heading', 'emphasis', 'strong', 'delete', 'link', 'tableCell', 'mdxJsxTextElement']);

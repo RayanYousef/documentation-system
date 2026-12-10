@@ -15,7 +15,6 @@ import { PlateDocument } from '../PlateDocument.js';
 import { PageCalloutElement } from './PageCalloutElement.js';
 import { PageTabsElement } from './PageTabsElement.js';
 import { PageH2Element, PageParagraphElement } from './PageTextElements.js';
-import { okfInnerMarkdown } from './PageOkfGeneratedElement.js';
 
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -187,21 +186,5 @@ describe('page look', () => {
     expect(preview.getAttribute('data-height')).toBe('300');
     expect(m.host.querySelector('button[aria-label="ModelViewer settings"]')).not.toBeNull();
     expect(m.host.querySelector('input[aria-label="ModelViewer height"]')).toBeNull(); // only inside the popover
-  });
-
-  it('renders the generated okf block read-only and writes it back byte for byte', async () => {
-    const md = '\nIntro.\n\n<!-- okf:index -->\n## Pages\n* [Inventory](inventory.md) - Items.\n<!-- /okf:index -->\n';
-    const m = await mount(md);
-    const block = m.host.querySelector('[data-testid="okf-generated"]')!;
-    expect(block.closest('[contenteditable="false"]')).not.toBeNull();
-    expect(block.querySelector('h2')!.textContent).toBe('Pages');
-    expect(block.querySelector('a')!.getAttribute('href')).toBe('inventory.md');
-    expect(m.getMarkdown()).toBe(md);
-  });
-});
-
-describe('okfInnerMarkdown', () => {
-  it('drops the marker comments', () => {
-    expect(okfInnerMarkdown('<!-- okf:index -->\n## Pages\n* a\n<!-- /okf:index -->')).toBe('## Pages\n* a');
   });
 });

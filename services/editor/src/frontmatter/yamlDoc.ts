@@ -47,8 +47,8 @@ export function applyFields(text: string, fields: Partial<FrontmatterFields>): s
     }
     doc.set(k, v);
   }
-  // lineWidth: 0 disables folding: okf-core's parseYamlSubset reads only the first physical line of a scalar,
-  // so a folded description would silently truncate index.md / manifest.json / log.md.
+  // lineWidth: 0 disables folding: the content service's header reader takes only the first physical line of
+  // a scalar, so a folded description would be cut short in page lists and search.
   // flowCollectionPadding: false writes `[a, b]`, the style the pages use (the library default is `[ a, b ]`).
   const yaml = doc.toString({ lineWidth: 0, flowCollectionPadding: false }).replace(/\n$/, '');
   return `---\n${yaml}\n---\n${body}`;

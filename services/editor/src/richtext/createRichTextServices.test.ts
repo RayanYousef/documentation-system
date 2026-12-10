@@ -13,7 +13,7 @@ function fakeBackend(over: Partial<ContentBackend> = {}) {
   const backend = {
     uploadAsset: vi.fn(async (path: string, bytes: Uint8Array, opts: MutationOptions) => {
       uploads.push({ path, bytes, opts });
-      return { commitSha: 'c', commitUrl: null, etag: 'e', regenerated: [], asset: { path, url: `/${path}`, size: bytes.length, kind: 'image' } as AssetInfo };
+      return { commitSha: 'c', commitUrl: null, etag: 'e', asset: { path, url: `/${path}`, size: bytes.length, kind: 'image' } as AssetInfo };
     }),
     listAssets: vi.fn(async (): Promise<AssetInfo[]> => [{ path: 'models/a.glb', url: '/models/a.glb', size: 1, kind: 'model' }]),
     getAsset: vi.fn(async () => new Blob(['x'])),

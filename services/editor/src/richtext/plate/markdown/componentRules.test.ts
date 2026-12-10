@@ -111,7 +111,7 @@ describe('componentRules', () => {
     expect(exportBody(editor, editor.children, '*', md)).toBe('<ModelViewer src="/models/a.glb" alt="a.glb" />\n');
   });
 
-  describe('a comment or okf block moved into a tab (drag and drop)', () => {
+  describe('a comment moved into a tab (drag and drop)', () => {
     const TABS = '<Tabs>\n<TabItem value="a">\n\nx\n\n</TabItem>\n</Tabs>\n';
     const mdx = unified().use(remarkParse).use(remarkGfm).use(remarkDirective).use(remarkMdx);
     const moveIntoTab = (body: string) => {
@@ -131,22 +131,6 @@ describe('componentRules', () => {
 
     it('a paragraph with an inline comment keeps it as an inline MDX comment', () => {
       expect(moveIntoTab('text <!-- c --> more\n')).toBe('<Tabs>\n  <TabItem value="a">\n    text {/* c */} more\n\n    x\n  </TabItem>\n</Tabs>\n');
-    });
-
-    it('an okf block is moved back out, after the tabs, and stays an HTML comment pair', () => {
-      const okf = '<!-- okf:index -->\n* [a](a.md)\n<!-- /okf:index -->';
-      expect(moveIntoTab(`${okf}\n`)).toBe(`<Tabs>\n  <TabItem value="a">\n    x\n  </TabItem>\n</Tabs>\n\n${okf}\n`);
-    });
-
-    it('an okf block dragged into a generic container is moved out too', () => {
-      const manifest: ComponentsManifest = {
-        components: [...DEFAULT_COMPONENTS.components, { name: 'Details', kind: 'flow', hasChildren: true, preview: 'generic', props: [] }],
-      };
-      const m = buildDocsMarkdown(manifest);
-      const okf = '<!-- okf:index -->\n* [a](a.md)\n<!-- /okf:index -->';
-      const { editor, out } = load(`${okf}\n\n<Details>\n  x\n</Details>\n`, m);
-      editor.tf.moveNodes({ at: [0], to: [1, 0] });
-      expect(out()).toBe(`<Details>\n  x\n</Details>\n\n${okf}\n`);
     });
 
     it('a page with comments inside a tab opens and is written back as valid MDX', () => {

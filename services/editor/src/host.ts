@@ -28,7 +28,7 @@ export interface EditablePage {
   /** Bundle-relative POSIX path, for example "systems/inventory.md". */
   path: string;
   title: string;
-  /** A folder intro (`index.md`): inline title only, the generated okf block stays read-only. */
+  /** A folder intro (`index.md`): inline title only. */
   isIndex: boolean;
 }
 

@@ -36,7 +36,7 @@ export const SIGN_IN_PANELS: Readonly<Record<string, SignInPanel>> = {
   },
   mock: {
     intro: ({ mode }) => (mode === 'local-disk'
-      ? <>Local editing: saves are written to the files in your working tree (no commit). Your name only appears in <code>log.md</code>.</>
+      ? <>Local editing: saves are written to the files in your working tree (no commit).</>
       : <>Development sign-in: choose a display name.</>),
     label: 'Display name',
     placeholder: 'Your name',

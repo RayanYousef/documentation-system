@@ -43,7 +43,6 @@ describe('findUnsupported', () => {
     ['a table in a list item', '- item\n\n  | a |\n  |---|\n  | b |\n'],
     ['a viewer in a list item', '- item\n\n  <ModelViewer src="/a.glb" />\n'],
     ['a paragraph after a nested list', '- a\n  - b\n\n  after\n'],
-    ['an okf block inside a list item', '- x\n\n  <!-- okf:index -->\n  * y\n  <!-- /okf:index -->\n'],
     ['a fence in a quoted list', '> - a\n>\n>   ```js\n>   x\n>   ```\n'],
     ['a heading in a list item', '- # h\n'],
     // Links, comments and smaller losses.

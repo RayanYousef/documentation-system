@@ -8,8 +8,6 @@ export const DOCS_KEYS = {
   jsxVoid: 'jsx_void',
   /** Manifest component with preview `generic` and children. */
   jsxContainer: 'jsx_container',
-  /** `<!-- okf:* -->` ... `<!-- /okf:* -->`: generated, read-only, written back byte-exact. */
-  okfGenerated: 'okf_generated',
   mdxComment: 'mdx_comment',
   mdxInlineComment: 'mdx_inline_comment',
 } as const;

@@ -15,7 +15,7 @@ export function NewPageDialog({ typesInUse, defaultResource, defaultPath = '', t
   const create = async () => {
     setBusy(true); setError('');
     try {
-      const text = applyFields(template.body(title), { title, description, type, tags: [], resource });
+      const text = applyFields(template.body(title), { title, description, type, tags: [], resource: resource.trim() || undefined });
       await onCreate(path.trim(), text);
     } catch (e) { setError((e as Error).message); }
     finally { setBusy(false); }

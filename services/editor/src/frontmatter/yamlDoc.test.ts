@@ -75,7 +75,7 @@ describe('yamlDoc list style and quoting', () => {
     expect(splitDocument(out).head).toContain('sidebar_position: 4');
     expect(out).not.toContain('"4"');
   });
-  it('quotes a description that needs it so okf-core still reads one physical line', () => {
+  it('quotes a description that needs it so the header reader still reads one physical line', () => {
     const out = applyFields(doc, { description: 'Has a colon: here and # a hash' });
     const line = splitDocument(out).head.split('\n').find((l) => l.startsWith('description:'))!;
     expect(line).toBe('description: "Has a colon: here and # a hash"');

@@ -14,7 +14,7 @@ export function RenamePageDialog({ path, dirty, onRename, onClose }: { path: str
   };
   return (
     <Modal title="Rename page" onClose={busy ? undefined : onClose}>
-      <p>Moves <code>{path}</code> to a new path in one commit; the folder indexes, manifest and change log are regenerated.{dirty ? ' Your unsaved edits are discarded.' : ''}</p>
+      <p>Moves <code>{path}</code> to a new path in one commit.{dirty ? ' Your unsaved edits are discarded.' : ''}</p>
       <label className="ped-row"><span>new path</span><input aria-label="New path" value={to} onChange={(e) => setTo(e.target.value)} /></label>
       {error && <p className="ped-problems" role="alert">{error}</p>}
       <div className="ped-actions">
@@ -34,7 +34,7 @@ export function DeletePageDialog({ path, dirty, onDelete, onClose }: { path: str
   };
   return (
     <Modal title="Delete page" onClose={busy ? undefined : onClose}>
-      <p>Deletes <code>{path}</code> and removes it from its folder index, the manifest and the change log in one commit.{dirty ? ' Your unsaved edits are discarded.' : ''}</p>
+      <p>Deletes <code>{path}</code> in one commit.{dirty ? ' Your unsaved edits are discarded.' : ''}</p>
       {error && <p className="ped-problems" role="alert">{error}</p>}
       <div className="ped-actions">
         <button className="ped-btn ped-btn--danger" disabled={busy} onClick={remove}>{busy ? 'Deleting...' : 'Delete page'}</button>

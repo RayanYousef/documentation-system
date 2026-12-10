@@ -47,6 +47,18 @@ describe('NewPageDialog', () => {
     expect(host.querySelector('[role="dialog"]')).not.toBeNull();
     expect(button(host, 'Create').disabled).toBe(false);
   });
+  it('writes no resource line when the resource field is empty', async () => {
+    const onCreate = vi.fn(async () => {});
+    const host = await mount(<NewPageDialog typesInUse={['guide']} defaultResource="" onCreate={onCreate} onClose={() => {}} />);
+    await type(byLabel(host, 'New page path'), 'guides/new.md');
+    await type(byLabel(host, 'New page title'), 'New');
+    await type(byLabel(host, 'New page description'), 'A new page.');
+    await click(button(host, 'Create'));
+    await tick();
+    const text = (onCreate.mock.calls[0] as unknown as [string, string])[1];
+    expect(text).toContain('title: New');
+    expect(text).not.toContain('resource');
+  });
   it('offers Blank (the default) or Feature page; Feature page starts with three tabs', async () => {
     const onCreate = vi.fn(async () => {});
     const host = await mount(<NewPageDialog typesInUse={['guide']} defaultResource="" onCreate={onCreate} onClose={() => {}} />);
