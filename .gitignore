@@ -14,3 +14,6 @@ site/static/platform/
 site/test-results/
 site/playwright-report/
 *.tsbuildinfo
+
+# Docs server data on this machine: users, session secret, site build (services/server/server.config.json)
+.data/

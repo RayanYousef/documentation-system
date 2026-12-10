@@ -1,0 +1,22 @@
+{
+  "$comment": "Docs server for this repository on your own computer. Paths are relative to this file. Data (users, session secret, site build) goes to .data/ at the repository root, which git ignores. Start: npm run server -- start --config services/server/server.config.json. First user: npm run server -- add-user --users .data/users.json --email you@company.com --name \"Your Name\" --role editor",
+  "rows": [
+    { "id": "http", "plugin": "http-server", "config": { "port": 4000, "host": "127.0.0.1" } },
+    { "id": "sessions", "plugin": "sessions", "config": { "secretFile": "../../.data/session-secret", "maxAgeHours": 168 } },
+    { "id": "events", "plugin": "events" },
+    { "id": "password", "plugin": "auth-password", "config": { "usersFile": "../../.data/users.json" } },
+    {
+      "id": "google", "plugin": "auth-google", "disabled": true,
+      "config": { "clientId": "replace-me.apps.googleusercontent.com", "allowedDomains": ["your-company.com"], "role": "editor" }
+    },
+    { "id": "content", "plugin": "content-local", "config": { "siteDir": "../../site", "commit": "none" } },
+    { "id": "comments", "plugin": "comments-local", "config": { "siteDir": "../../site", "commit": "none" } },
+    { "id": "content-api", "plugin": "content-api", "config": { "readers": "public", "publish": false } },
+    { "id": "comments-api", "plugin": "comments-api", "config": { "readers": "public" } },
+    { "id": "site", "plugin": "site", "config": { "dir": "../../.data/site-build", "basePath": "/", "private": false, "title": "Skyforge Documentation" } },
+    {
+      "id": "builder", "plugin": "site-builder",
+      "config": { "siteDir": "../../site", "outDir": "../../.data/site-build", "delayMs": 3000, "env": { "PLATFORM_CONFIG": "platform.server.config.js" } }
+    }
+  ]
+}

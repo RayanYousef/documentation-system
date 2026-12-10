@@ -69,7 +69,7 @@ export function sitePlugin(world: World): Plugin<SiteConfig> {
   };
 }
 
-interface BuilderConfig { siteDir: string; outDir: string; command: string[]; delayMs: number; env: Record<string, string> }
+interface BuilderConfig { siteDir: string; outDir: string; command: string[]; delayMs: number; env: Record<string, string>; buildOnStart: boolean }
 
 type BuildState = { state: 'idle' | 'waiting' | 'building'; lastBuiltAt: string | null; lastError: string | null };
 
@@ -82,7 +82,7 @@ export function siteBuilderPlugin(world: World): Plugin<BuilderConfig> {
     name: 'site-builder',
     requires: ['routes', 'contentChanged'],
     parseConfig(raw) {
-      const o = configObject(raw, 'site-builder', ['siteDir', 'outDir', 'command', 'delayMs', 'env']);
+      const o = configObject(raw, 'site-builder', ['siteDir', 'outDir', 'command', 'delayMs', 'env', 'buildOnStart']);
       const command = strList(o, 'command', 'site-builder');
       const env = o['env'] === undefined ? {} : configObject(o['env'], 'site-builder: env', Object.keys(o['env'] as object));
       if (Object.values(env).some((v) => typeof v !== 'string')) throw new Error('site-builder: every "env" value must be a string');
@@ -92,6 +92,7 @@ export function siteBuilderPlugin(world: World): Plugin<BuilderConfig> {
         command: command.length ? command : ['npm', 'run', 'build', '--'],
         delayMs: int(o, 'delayMs', 'site-builder', 3000, 0, 600000),
         env: env as Record<string, string>,
+        buildOnStart: bool(o, 'buildOnStart', 'site-builder', true),
       };
     },
     apply(ctx, c) {
@@ -107,7 +108,7 @@ export function siteBuilderPlugin(world: World): Plugin<BuilderConfig> {
         await rm(next, { recursive: true, force: true });
         const result = await world.run([...c.command, '--out-dir', next], { cwd: c.siteDir, env: { ...c.env, PLATFORM_BUILD_SHA: `server-${world.now()}` } });
         if (result.code !== 0) {
-          status.lastError = `The site build failed (exit ${result.code}): ${result.output.trim().split('\n').slice(-5).join(' | ')}`;
+          status.lastError = `The site build failed (exit ${result.code}): ${failureSummary(result.output)}`;
           world.log(status.lastError);
           return;
         }
@@ -140,6 +141,8 @@ export function siteBuilderPlugin(world: World): Plugin<BuilderConfig> {
 
       // Every change rebuilds: pages, assets, versions, and comments (the build publishes the comment files).
       ctx.effect(() => ctx.get('contentChanged').on(() => schedule()));
+      // No build yet (a first start): make one, so the site has something to serve.
+      if (c.buildOnStart) void isFile(path.join(c.outDir, 'index.html')).then((built) => { if (!built) { world.log(`No site build in ${c.outDir} yet; building it now.`); schedule(); } });
       ctx.effect(() => () => { stopped = true; if (timer) clearTimeout(timer); return running ?? undefined; });
       ctx.effect(() => ctx.get('routes').register({
         id: 'site:build-status', method: 'GET', path: '/api/site/build',
@@ -147,4 +150,11 @@ export function siteBuilderPlugin(world: World): Plugin<BuilderConfig> {
       }));
     },
   };
+}
+
+/** The lines of a failed build that name the cause: the error lines when there are any, otherwise the last lines. */
+export function failureSummary(output: string): string {
+  const lines = output.split('\n').map((l) => l.trim()).filter(Boolean);
+  const errors = lines.filter((l) => /\[ERROR\]|^\w*Error\b|error TS\d+/.test(l)).slice(0, 4);
+  return (errors.length ? errors : lines.slice(-5)).join(' | ');
 }

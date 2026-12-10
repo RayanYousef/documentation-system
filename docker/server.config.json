@@ -1,0 +1,22 @@
+{
+  "$comment": "Docs server inside the Docker image. Users, the session secret and the site build live in /data (a volume). Pages are saved in the image's site folder: mount a volume over /app/site/docs and /app/site/comments to keep them, or switch the content and comments rows to content-github and comments-github with a docs robot token.",
+  "rows": [
+    { "id": "http", "plugin": "http-server", "config": { "port": 4000, "host": "0.0.0.0" } },
+    { "id": "sessions", "plugin": "sessions", "config": { "secretFile": "/data/session-secret", "maxAgeHours": 168 } },
+    { "id": "events", "plugin": "events" },
+    { "id": "password", "plugin": "auth-password", "config": { "usersFile": "/data/users.json" } },
+    {
+      "id": "google", "plugin": "auth-google", "disabled": true,
+      "config": { "clientId": "replace-me.apps.googleusercontent.com", "allowedDomains": ["your-company.com"], "role": "editor" }
+    },
+    { "id": "content", "plugin": "content-local", "config": { "siteDir": "../site", "commit": "none" } },
+    { "id": "comments", "plugin": "comments-local", "config": { "siteDir": "../site", "commit": "none" } },
+    { "id": "content-api", "plugin": "content-api", "config": { "readers": "signed-in", "publish": false } },
+    { "id": "comments-api", "plugin": "comments-api", "config": { "readers": "signed-in" } },
+    { "id": "site", "plugin": "site", "config": { "dir": "/data/site-build", "basePath": "/", "private": true, "title": "Documentation" } },
+    {
+      "id": "builder", "plugin": "site-builder",
+      "config": { "siteDir": "../site", "outDir": "/data/site-build", "delayMs": 3000, "env": { "PLATFORM_CONFIG": "platform.server.config.js" } }
+    }
+  ]
+}

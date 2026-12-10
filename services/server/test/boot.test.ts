@@ -206,7 +206,7 @@ describe('docs server: saving', () => {
     let fail = true;
     const s = await started(localRows(), {
       run: async (command) => {
-        if (fail) return { code: 1, output: 'Error: Docusaurus found broken links!' };
+        if (fail) return { code: 1, output: ['[INFO] Building', '[ERROR] Error: Docusaurus found broken links!', '    at build (x.js:1:1)', 'npm error Lifecycle script `build` failed', 'npm error code 1', 'npm error path site', 'npm error workspace site', 'npm error command failed'].join('\n') };
         const out = command[command.indexOf('--out-dir') + 1]!;
         await mkdir(out, { recursive: true }); await writeFile(path.join(out, 'index.html'), '<h1>rebuilt</h1>');
         return { code: 0, output: '' };
@@ -225,6 +225,19 @@ describe('docs server: saving', () => {
     await save(2);
     await expect.poll(status).toMatchObject({ state: 'idle', lastError: null, lastBuiltAt: expect.any(String) });
     expect(await (await fetch(`${s.url}/docs/`)).text()).toBe('<h1>rebuilt</h1>');
+  });
+});
+
+describe('docs server: first start', () => {
+  it('with no site build yet, the server builds one and then serves it', async () => {
+    const f = await fixture(localRows());
+    await rm(path.join(f.dir, 'build'), { recursive: true, force: true });
+    const result = await main(['start', '--config', f.config], world(f));
+    f.started = result.started;
+    expect(result.code).toBe(0);
+    await expect.poll(async () => (await fetch(`${result.started!.url}/docs/`)).text()).toBe('<h1>rebuilt</h1>');
+    expect(f.builds[0]).toEqual(['npm', 'run', 'build', '--', '--out-dir', `${path.join(f.dir, 'build')}.next`]);
+    expect(f.logs.join(' ')).toContain('No site build in');
   });
 });
 

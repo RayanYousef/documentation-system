@@ -1,0 +1,17 @@
+**/node_modules
+**/dist
+**/*.tsbuildinfo
+**/build
+**/.docusaurus
+site/static/platform
+site/test-results
+site/playwright-report
+.git
+.data
+.ignored
+.examples
+.claude
+.agents
+.kilo
+website
+docs/research

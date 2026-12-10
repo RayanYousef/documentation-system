@@ -15,8 +15,14 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   {
     // Plain-JS Node entry points (root scripts, site prebuild, site plugins, e2e helper) use Node globals.
-    files: ['scripts/**/*.mjs', 'site/scripts/**/*.mjs', 'site/e2e/live/*.mjs', 'site/plugins/**/*.mjs', 'site/docusaurus.config.js', 'platform.server.config.js'],
+    files: ['scripts/**/*.mjs', 'site/scripts/**/*.mjs', 'site/e2e/live/*.mjs', 'site/e2e-server/*.mjs', 'site/plugins/**/*.mjs', 'site/docusaurus.config.js', 'platform.server.config.js'],
     languageOptions: { globals: { process: 'readonly', console: 'readonly', Buffer: 'readonly', URL: 'readonly' } },
+  },
+  {
+    // The OKF Core generator, copied from the ray-okf-core skill: a CommonJS Node script.
+    files: ['scripts/**/*.cjs'],
+    languageOptions: { sourceType: 'commonjs', globals: { process: 'readonly', console: 'readonly', require: 'readonly', module: 'writable', __dirname: 'readonly' } },
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
   {
     files: ['**/*.{ts,tsx,js,jsx,mjs}'],
@@ -44,7 +50,7 @@ export default tseslint.config(
         { type: 'platform-config', pattern: 'platform.config.js', mode: 'full' },
         { type: 'root', pattern: ['scripts/**', 'eslint.config.js', 'vitest.workspace.ts'], mode: 'full' },
       ],
-      'boundaries/ignore': ['**/*.test.*', '**/e2e/**'],
+      'boundaries/ignore': ['**/*.test.*', '**/e2e/**', '**/e2e-server/**'],
       'import/resolver': { typescript: { project: ['./tsconfig.base.json', './*/*/tsconfig.json'] } },
     },
     rules: {
