@@ -147,6 +147,27 @@ describe('SignInDialog', () => {
     const el = await mount(<SignInDialog host={host(auth)} onSignedIn={() => {}} onCancel={() => {}} />);
     expect(el.querySelector('[role="alert"]')!.textContent).toContain('"saml"');
   });
+  it('docs server: asks for email and password, keeps spaces in the password, and offers Google only when the server does', async () => {
+    const session = { provider: 'server', token: 't', createdAt: '' };
+    const identity = { name: 'Ray', login: 'ray', email: 'ray@example.com', role: 'editor' as const };
+    const auth: AuthProvider = { id: 'server', login: vi.fn(async () => session), verify: vi.fn(async () => identity) };
+    const seen: string[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => { seen.push(url); return Response.json({ methods: [{ id: 'password' }] }); }));
+    try {
+      const serverHost = { ...host(auth), config: { auth: { provider: 'server', url: 'http://docs.local' } } as InPlaceHost['config'], mode: 'server' as const };
+      const onSignedIn = vi.fn();
+      const el = await mount(<SignInDialog host={serverHost} onSignedIn={onSignedIn} onCancel={() => {}} />);
+      expect(button(el, 'Sign in').disabled).toBe(true);
+      await type(byLabel(el, 'Email'), ' ray@example.com ');
+      await type(byLabel(el, 'Password'), ' pass word ');
+      await click(button(el, 'Sign in'));
+      await tick();
+      expect(auth.login).toHaveBeenCalledWith({ kind: 'password', email: 'ray@example.com', password: ' pass word ' });
+      expect(onSignedIn).toHaveBeenCalledWith(session, identity, true);
+      expect(seen).toEqual(['http://docs.local/api/auth/methods']);
+      expect(el.querySelector('[data-testid="google-sign-in"]')).toBeNull();
+    } finally { vi.unstubAllGlobals(); }
+  });
 });
 
 describe('Modal', () => {

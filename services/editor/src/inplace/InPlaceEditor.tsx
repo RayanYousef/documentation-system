@@ -6,7 +6,7 @@
 // text back to the site with onExit({ saved }).
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { ContentError, CURRENT_VERSION, type ComponentsManifest, type Identity, type PageProblem } from '@platform/contracts';
-import type { EditablePage, InPlaceHost } from '../host.js';
+import { publishStep, type EditablePage, type InPlaceHost } from '../host.js';
 import { BodyEditor } from '../components/BodyEditor.js';
 import { NewPageDialog } from '../components/NewPageDialog.js';
 import { ProblemList } from '../components/ProblemList.js';
@@ -105,7 +105,7 @@ export function InPlaceEditor({ host, page, skin, onExit }: InPlaceEditorProps) 
     dispatch({ type: 'save-start' });
     try {
       const res = await session.backend.writePage(CURRENT_VERSION, page.path, next, { message: state.message.trim() || defaultMessage, author: authorOf(session.identity), expectedEtag: state.etag });
-      if (host.mode === 'github') pendingEdits.save(page.path, { text: next, commitSha: res.commitSha, commitUrl: res.commitUrl, buildSha: host.buildSha, savedAt: Date.now() });
+      if (host.mode !== 'local-disk') pendingEdits.save(page.path, { text: next, commitSha: res.commitSha, commitUrl: res.commitUrl, buildSha: host.buildSha, savedAt: Date.now() });
       dispatch({ type: 'saved', text: next, etag: res.etag }); // clean again: releases the unsaved-changes guard
       exit({ saved: { text: next, commitSha: res.commitSha, commitUrl: res.commitUrl ?? (res.commitSha ? host.urls.commitUrl(res.commitSha) : null) } });
     } catch (e) {
@@ -146,20 +146,20 @@ export function InPlaceEditor({ host, page, skin, onExit }: InPlaceEditorProps) 
     await session!.backend.createPage(CURRENT_VERSION, path, text, { message: `Add ${path}`, author: author! });
     const url = host.urls.pageUrl(path);
     if (host.mode === 'local-disk' && url) { if (!state.dirty || window.confirm(DISCARD_PROMPT)) { exit({ notice: `Created ${path}.` }); host.navigate(url); } return; }
-    dispatch({ type: 'status', status: { kind: 'ok', text: `Created ${path}. It appears on the site after the deploy finishes.`, url: null } });
+    dispatch({ type: 'status', status: { kind: 'ok', text: `Created ${path}. It appears on the site after ${publishStep(host.mode)} finishes.`, url: null } });
   });
 
   const renamePage = (to: string) => pageOp(async () => {
     await session!.backend.renamePage(CURRENT_VERSION, page.path, to, { message: `Rename ${page.path} to ${to}`, author: author! });
     const url = host.urls.pageUrl(to);
-    exit({ notice: host.mode === 'local-disk' ? `Renamed to ${to}.` : `Renamed to ${to}. The new address works after the deploy finishes.` });
+    exit({ notice: host.mode === 'local-disk' ? `Renamed to ${to}.` : `Renamed to ${to}. The new address works after ${publishStep(host.mode)} finishes.` });
     if (host.mode === 'local-disk' && url) host.navigate(url);
   });
 
   const deletePage = () => pageOp(async () => {
     await session!.backend.deletePage(CURRENT_VERSION, page.path, { message: `Delete ${page.path}`, author: author! });
     const folder = folderOf(page.path);
-    exit({ notice: host.mode === 'local-disk' ? `Deleted ${page.path}.` : `Deleted ${page.path}. The page disappears from the site after the deploy finishes.` });
+    exit({ notice: host.mode === 'local-disk' ? `Deleted ${page.path}.` : `Deleted ${page.path}. The page disappears from the site after ${publishStep(host.mode)} finishes.` });
     host.navigate(host.urls.pageUrl(folder ? `${folder}/index.md` : 'index.md') ?? host.config.baseUrl);
   });
 

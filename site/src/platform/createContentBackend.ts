@@ -1,30 +1,24 @@
-import type { ContentBackend, Session } from '@platform/contracts';
-import { GithubBrowserBackend } from '@platform/content';
-import platform from '../../../platform.config.js';
+// The content backend the site itself uses (3D viewers fetching code-repo assets), built from the config and
+// the session saved on this device. A new one is built per use: it holds no connection, and a sign-in or a
+// sign-out is seen at once.
+import type { ContentBackend, PlatformConfig, Session } from '@platform/contracts';
+import { SESSION_STORAGE_KEY } from '@platform/editor/session';
+import { contentBackendFor } from './backends';
 
-/** Same key the in-place editor's GitHub sign-in uses; the site only reads it to authenticate asset fetches. */
-export const SESSION_STORAGE_KEY = 'docs-platform.session';
-
-export function readStoredSession(): Session | null {
-  try {
-    const raw = window.localStorage.getItem(SESSION_STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as Session) : null;
-  } catch { return null; }
+/** The editor's saved session on this device, or null (none saved, storage blocked, or not a session). */
+export function readStoredSession(storage: Pick<Storage, 'getItem'> | null = typeof localStorage === 'undefined' ? null : localStorage): Session | null {
+  const raw = storage?.getItem(SESSION_STORAGE_KEY) ?? null;
+  if (!raw) return null;
+  try { return JSON.parse(raw) as Session; } catch (e) {
+    console.warn(`Ignoring the saved editor session: ${(e as Error).message}`);
+    return null;
+  }
 }
 
-let cached: ContentBackend | null = null;
-export function createContentBackend(): ContentBackend {
-  if (cached) return cached;
-  cached = new GithubBrowserBackend({
-    owner: platform.organizationName, repo: platform.projectName, branch: platform.deployBranch, sitePath: platform.sitePath,
-    codeRepos: platform.codeRepos, token: readStoredSession()?.token ?? null,
-  });
-  return cached;
+export function createContentBackend(config: PlatformConfig): ContentBackend {
+  return contentBackendFor(config, readStoredSession());
 }
 
-/** Forget the cached backend, so the next one picks up a token stored by a sign-in (in-place editing). */
-export function resetContentBackend(): void { cached = null; }
-
-export function defaultRefFor(repo: string): string {
-  return platform.codeRepos.find((r) => `${r.owner}/${r.repo}` === repo)?.defaultRef ?? 'main';
+export function defaultRefFor(config: PlatformConfig, repo: string): string {
+  return config.codeRepos.find((r) => `${r.owner}/${r.repo}` === repo)?.defaultRef ?? 'main';
 }

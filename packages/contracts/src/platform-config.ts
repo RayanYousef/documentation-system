@@ -23,8 +23,17 @@ export interface PlatformConfig {
    * comments: comments on the text of Latest doc pages (needs editor for signing in; off when absent).
    */
   features: { editor: boolean; viewers: boolean; search: boolean; comments?: boolean };
-  auth: { provider: 'github-token' | 'mock' };
-  content: { backend: 'github-browser' | 'http'; url?: string };
+  /**
+   * How editors sign in on the built site. 'github-token': a GitHub token pasted by hand (no server).
+   * 'server': the docs server (services/server) checks an email and password or a Google account; `url` is its
+   * origin ('' when the server also serves the site).
+   */
+  auth: { provider: 'github-token' | 'mock' } | { provider: 'server'; url: string };
+  /**
+   * Where the built site reads and saves pages. 'github-browser': the GitHub API from the browser with the
+   * signed-in token. 'http': a content endpoint (the docs server's `/api/content`), `url` is its base.
+   */
+  content: { backend: 'github-browser' } | { backend: 'http'; url: string };
   codeRepos: CodeRepoRef[];
 }
 

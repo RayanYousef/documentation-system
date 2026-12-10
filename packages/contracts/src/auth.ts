@@ -15,7 +15,11 @@ export interface Session {
 
 export interface GithubTokenCredentials { kind: 'github-token'; token: string }
 export interface MockCredentials { kind: 'mock'; name: string; role: Role }
-export type Credentials = GithubTokenCredentials | MockCredentials;
+/** Email and password, checked by the docs server against its users file. */
+export interface PasswordCredentials { kind: 'password'; email: string; password: string }
+/** A Google ID token (the `credential` that Google Identity Services hands the page), checked by the docs server. */
+export interface GoogleCredentials { kind: 'google'; credential: string }
+export type Credentials = GithubTokenCredentials | MockCredentials | PasswordCredentials | GoogleCredentials;
 
 export type AuthErrorCode = 'INVALID_CREDENTIALS' | 'NOT_COLLABORATOR' | 'UNSUPPORTED_CREDENTIALS' | 'CANNOT_WRITE' | 'NETWORK';
 

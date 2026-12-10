@@ -3,9 +3,11 @@
 export { InPlaceEditor, type InPlaceEditorProps, type InPlaceExit, type SavedResult } from './InPlaceEditor.js';
 export { SavedPreview, type SavedPreviewProps } from './SavedPreview.js';
 export { pendingEdits, createPendingEdits, PENDING_TTL_MS, type PendingEdit, type PendingEdits } from './pendingEdits.js';
-export { SIGN_IN_PANELS, type SignInPanel } from './signInPanels.js';
+export { SIGN_IN_PANELS, type SignInPanel, type SignInField } from './signInPanels.js';
 export { DISCARD_PROMPT } from './useUnsavedGuard.js';
 export type { EditMode, EditablePage, InPlaceHost, NavigationGuard, SessionStore } from '../host.js';
+export { publishStep } from '../host.js';
+export { GoogleSignInButton, googleClientId } from './GoogleSignInButton.js';
 export type { RichTextSkin } from '../richtext/skin.js';
 export { BrowserSessionStore, SESSION_STORAGE_KEY } from '../session/SessionStore.js';
 /** The editor stylesheet as a string: inject it while editing, remove it afterwards. */

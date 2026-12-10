@@ -1,6 +1,14 @@
 // @ts-check
 import { themes as prismThemes } from 'prism-react-renderer';
-import platform from '../platform.config.js';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+// The platform config: platform.config.js, or the file PLATFORM_CONFIG names (relative to the repository root),
+// for example `PLATFORM_CONFIG=platform.server.config.js` for a site served by the docs server.
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const platformFile = path.resolve(repoRoot, process.env.PLATFORM_CONFIG ?? 'platform.config.js');
+/** @type {import('@platform/contracts').PlatformConfig} */
+const platform = (await import(pathToFileURL(platformFile).href)).default;
 import versions from './versions.json' with { type: 'json' };
 
 const repoUrl = `https://github.com/${platform.organizationName}/${platform.projectName}`;
@@ -19,13 +27,14 @@ const config = {
   i18n: { defaultLocale: 'en', locales: ['en'] },
   // buildSha: the commit this build was made from (CI sets PLATFORM_BUILD_SHA). In-place editing keeps
   // showing a just-saved page until a build from a newer commit is served.
-  customFields: { buildSha: process.env.PLATFORM_BUILD_SHA ?? 'local' },
+  // platform: the config above, read by the site's composition root in the browser (usePlatformConfig).
+  customFields: { buildSha: process.env.PLATFORM_BUILD_SHA ?? 'local', platform },
 
   plugins: [
     // In-place editing (Edit button on Latest doc pages; disk saves on `npm start`). See site/docs/platform/editor.md.
-    ['./plugins/platform-inplace-edit/index.mjs', { enabled: platform.features.editor, codeRepos: platform.codeRepos }],
+    ['./plugins/platform-inplace-edit/index.mjs', { enabled: platform.features.editor, comments: platform.features.comments === true, codeRepos: platform.codeRepos }],
     // Comments on Latest doc pages: publishes comments/ into the build as platform/comments/*.json. See site/docs/platform/comments.md.
-    ['./plugins/platform-comments/index.mjs', { enabled: platform.features.editor && platform.features.comments === true }],
+    ['./plugins/platform-comments/index.mjs', { enabled: platform.features.comments === true }],
     ...(platform.features.search
     ? [[
         '@orama/plugin-docusaurus-v3',

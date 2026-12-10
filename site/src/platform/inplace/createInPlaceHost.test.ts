@@ -3,7 +3,7 @@ import type { PlatformConfig } from '@platform/contracts';
 import { createInPlaceHost, DEV_SESSION_KEY, DEV_TOKEN_HEADER, type HostDeps } from './createInPlaceHost';
 
 const config = {
-  baseUrl: '/documentation-system/', organizationName: 'RayanYousef', projectName: 'documentation-system', deployBranch: 'main', sitePath: 'site',
+  baseUrl: '/documentation-system/', organizationName: 'RayanYousef', projectName: 'documentation-system', deployBranch: 'main', sitePath: 'site', auth: { provider: 'github-token' }, content: { backend: 'github-browser' },
   codeRepos: [{ owner: 'RayanYousef', repo: 'documentation-system', defaultRef: 'main', label: 'x' }],
 } as unknown as PlatformConfig;
 

@@ -3,7 +3,7 @@ import type { PlatformConfig } from '@platform/contracts';
 import { sharedSessionStore } from '../inplace/sessionStores';
 import { currentCommentEditor } from './commentSession';
 
-const config = { baseUrl: '/documentation-system/', organizationName: 'RayanYousef', projectName: 'documentation-system', deployBranch: 'main', sitePath: 'site' } as unknown as PlatformConfig;
+const config = { baseUrl: '/documentation-system/', organizationName: 'RayanYousef', projectName: 'documentation-system', deployBranch: 'main', sitePath: 'site', auth: { provider: 'github-token' }, content: { backend: 'github-browser' } } as unknown as PlatformConfig;
 
 class MemoryStorage {
   m = new Map<string, string>();

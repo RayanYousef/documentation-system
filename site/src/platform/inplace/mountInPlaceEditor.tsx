@@ -7,10 +7,8 @@ import React, { useEffect, useState } from 'react';
 import { useHistory } from '@docusaurus/router';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import { usePluginData } from '@docusaurus/useGlobalData';
-import type { PlatformConfig } from '@platform/contracts';
 import { InPlaceEditor, SavedPreview, pendingEdits, type EditablePage, type InPlaceExit, type InPlaceHost } from '@platform/editor/inplace';
-import platform from '../../../../platform.config.js';
-import { resetContentBackend } from '../createContentBackend';
+import { usePlatformConfig } from '../usePlatformConfig';
 import { createInPlaceHost, type InPlaceGlobalData } from './createInPlaceHost';
 import { useEditorStylesheet } from './editorStylesheet';
 import { createNavigationGuard } from './navigationGuard';
@@ -20,19 +18,19 @@ function useInPlaceHost(): InPlaceHost | null {
   const history = useHistory();
   const { siteConfig } = useDocusaurusContext();
   const global = usePluginData('platform-inplace-edit') as InPlaceGlobalData;
+  const config = usePlatformConfig();
   const [host, setHost] = useState<InPlaceHost | null>(null);
   useEffect(() => {
     let alive = true;
     void createInPlaceHost({
-      config: platform as PlatformConfig,
+      config,
       global,
       buildSha: String(siteConfig.customFields?.['buildSha'] ?? 'local'),
       navigation: createNavigationGuard(history),
       navigate: (url) => history.push(url),
-      onSignedIn: resetContentBackend,
     }).then((h) => { if (alive) setHost(h); });
     return () => { alive = false; };
-  }, [history, global, siteConfig]);
+  }, [history, global, siteConfig, config]);
   return host;
 }
 

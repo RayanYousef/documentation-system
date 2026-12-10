@@ -1,21 +1,17 @@
 // The signed-in editor for comments, loaded lazily on the first comment action (readers never load it). It
 // uses the same sign-in, session store and verified-session cache as the in-place editor, and picks the
-// CommentStore for the mode: commits to the deploy branch on GitHub, or the dev server's disk endpoint.
+// CommentStore: the dev server's disk endpoint on `npm start`, else the one platform.config.js names.
 import { AuthError, type PlatformConfig, type Session, type Identity } from '@platform/contracts';
-import { GithubCommentStore, HttpCommentStore } from '@platform/content/comments';
+import { HttpCommentStore } from '@platform/content/comments';
+import { commentStoreFor } from '../backends';
 import type { CommentEditor } from '@platform/comments';
 import { rememberVerified, verifiedIdentity } from '@platform/editor/signin';
 import { resolveEditAccess, type EditAccess, type InPlaceGlobalData } from '../inplace/editAccess';
 import { showSignInDialog } from '../inplace/showSignInDialog';
 
-/** The site's own content backend (viewers, private assets) picks up a new token after a sign-in. */
-export { resetContentBackend } from '../createContentBackend';
-
 export interface CommentSessionDeps {
   config: PlatformConfig;
   global: InPlaceGlobalData;
-  /** After a new sign-in (the site's own content backend picks up the token). */
-  onSignedIn?(): void;
   fetch?: typeof fetch;
   storage?: Storage | null;
   /** Shows the sign-in dialog (tests replace it). */
@@ -25,7 +21,7 @@ export interface CommentSessionDeps {
 export function commentEditorFor(access: EditAccess, config: PlatformConfig, session: Session, identity: Identity, f?: typeof fetch): CommentEditor {
   const store = access.dev
     ? new HttpCommentStore(access.dev.endpoint, access.dev.fetch)
-    : new GithubCommentStore({ owner: config.organizationName, repo: config.projectName, branch: config.deployBranch, sitePath: config.sitePath, token: session.token, fetch: f });
+    : commentStoreFor(config, session, f);
   return { identity, store };
 }
 
@@ -72,6 +68,5 @@ export async function obtainCommentEditor(deps: CommentSessionDeps): Promise<Com
   if (!signed) return null;
   access.sessionStore.save(signed.session, signed.remember);
   rememberVerified(signed.session.token, signed.identity);
-  if (access.mode === 'github') deps.onSignedIn?.();
   return commentEditorFor(access, deps.config, signed.session, signed.identity, deps.fetch);
 }

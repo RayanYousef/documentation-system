@@ -1,10 +1,12 @@
 // Who may change content and how they sign in, decided once per page for everything that writes: the
 // in-place editor (createInPlaceHost) and the comments (site/src/platform/comments). Kept apart from
 // createInPlaceHost so the comments can sign someone in without loading the docs content backends.
-//   github     (live site, or PLATFORM_EDIT_BACKEND=github): GitHub token sign-in
 //   local-disk (`npm start`, when the dev endpoint answers): display-name sign-in, the dev endpoint's token
+//   otherwise the built site's config decides: `auth.provider` picks the sign-in (backends.ts) and
+//   `content.backend` the mode ('http' saves through the docs server: 'server'; else 'github').
 import type { AuthProvider, PlatformConfig } from '@platform/contracts';
-import { GithubTokenProvider, MockAuthProvider } from '@platform/auth';
+import { MockAuthProvider } from '@platform/auth';
+import { authProviderFor } from '../backends';
 import type { EditMode, SessionStore } from '@platform/editor/inplace';
 import { DEV_SESSION_KEY, defaultStorage, sharedSessionStore } from './sessionStores';
 
@@ -64,5 +66,5 @@ export async function resolveEditAccess(deps: AccessDeps): Promise<EditAccess> {
   const local = await devEndpointAvailable(global, f);
   return local
     ? { mode: 'local-disk', auth: new MockAuthProvider(), sessionStore: sharedSessionStore(storage, DEV_SESSION_KEY), dev: { endpoint: global.endpoint!, fetch: withDevToken(f, global.devToken!) } }
-    : { mode: 'github', auth: new GithubTokenProvider({ owner: config.organizationName, repo: config.projectName, fetch: deps.fetch }), sessionStore: sharedSessionStore(storage), dev: null };
+    : { mode: config.content.backend === 'http' ? 'server' : 'github', auth: authProviderFor(config, deps.fetch), sessionStore: sharedSessionStore(storage), dev: null };
 }

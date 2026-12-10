@@ -4,10 +4,9 @@
 import React, { useMemo } from 'react';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import { usePluginData } from '@docusaurus/useGlobalData';
-import type { PlatformConfig } from '@platform/contracts';
 import { CommentsLayer } from '@platform/comments';
 import type { EditablePage } from '@platform/editor/inplace';
-import platform from '../../../../platform.config.js';
+import { usePlatformConfig } from '../usePlatformConfig';
 import { setTabCommentCounts } from '@site/src/components/Comments/tabCommentCounts';
 import type { InPlaceGlobalData } from '../inplace/editAccess';
 import { createCommentsHost } from './createCommentsHost';
@@ -17,17 +16,18 @@ const loadSession = () => import(/* webpackChunkName: "comments-session" */ './c
 export default function CommentsMount({ page }: { page: EditablePage }) {
   const { siteConfig } = useDocusaurusContext();
   const global = usePluginData('platform-inplace-edit') as InPlaceGlobalData;
+  const config = usePlatformConfig();
   const buildSha = String(siteConfig.customFields?.['buildSha'] ?? 'local');
   const host = useMemo(() => createCommentsHost({
-    config: platform as PlatformConfig,
+    config,
     global,
     buildSha,
     signIn: async () => {
       const session = await loadSession();
-      return session.obtainCommentEditor({ config: platform as PlatformConfig, global, onSignedIn: session.resetContentBackend });
+      return session.obtainCommentEditor({ config, global });
     },
-    signedInEditor: async () => (await loadSession()).currentCommentEditor({ config: platform as PlatformConfig, global }),
+    signedInEditor: async () => (await loadSession()).currentCommentEditor({ config, global }),
     setTabCounts: setTabCommentCounts,
-  }), [global, buildSha]);
+  }), [global, buildSha, config]);
   return <CommentsLayer host={host} page={page.path} />;
 }

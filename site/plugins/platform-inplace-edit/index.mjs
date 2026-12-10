@@ -22,12 +22,13 @@ export const MOUNT_MODULE = /platform[\\/]inplace[\\/]mountInPlaceEditor/;
 
 /**
  * @param {import('@docusaurus/types').LoadContext} context
- * @param {{ enabled?: boolean; codeRepos?: import('@platform/contracts').CodeRepoRef[] }} options
+ * @param {{ enabled?: boolean; comments?: boolean; codeRepos?: import('@platform/contracts').CodeRepoRef[] }} options
  */
 export default function platformInplaceEdit(context, options = {}) {
   const enabled = options.enabled !== false;
   const mode = resolveEditMode({ nodeEnv: process.env.NODE_ENV, forceBackend: process.env.PLATFORM_EDIT_BACKEND });
-  const localDisk = enabled && mode === 'local-disk';
+  // The dev endpoint also serves comments, so it runs when either feature is on.
+  const localDisk = (enabled || options.comments === true) && mode === 'local-disk';
   // One secret per dev-server process; only pages served by this process carry it.
   const devToken = localDisk ? randomBytes(32).toString('hex') : null;
   const endpoint = devEndpointPath(context.baseUrl);

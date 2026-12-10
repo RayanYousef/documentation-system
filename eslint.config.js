@@ -2,7 +2,7 @@ import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import boundaries from 'eslint-plugin-boundaries';
 
-const platformPackages = ['contracts', 'viewers', 'auth', 'content'];
+const platformPackages = ['contracts', 'kernel', 'viewers', 'auth', 'content'];
 
 export default tseslint.config(
   {
@@ -15,7 +15,7 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   {
     // Plain-JS Node entry points (root scripts, site prebuild, site plugins, e2e helper) use Node globals.
-    files: ['scripts/**/*.mjs', 'site/scripts/**/*.mjs', 'site/e2e/live/*.mjs', 'site/plugins/**/*.mjs', 'site/docusaurus.config.js'],
+    files: ['scripts/**/*.mjs', 'site/scripts/**/*.mjs', 'site/e2e/live/*.mjs', 'site/plugins/**/*.mjs', 'site/docusaurus.config.js', 'platform.server.config.js'],
     languageOptions: { globals: { process: 'readonly', console: 'readonly', Buffer: 'readonly', URL: 'readonly' } },
   },
   {
@@ -24,6 +24,10 @@ export default tseslint.config(
     settings: {
       'boundaries/elements': [
         { type: 'contracts', pattern: 'packages/contracts/**' },
+        // The plugin kernel of the docs server: generic, knows no plugin.
+        { type: 'kernel', pattern: 'packages/kernel/**' },
+        // The docs server: plugins plus its entry point (src/main.ts, the one place that names them).
+        { type: 'server', pattern: 'services/server/**' },
         { type: 'viewers', pattern: 'packages/viewers/**' },
         { type: 'auth', pattern: 'services/auth/**' },
         { type: 'content', pattern: 'services/content/**' },
@@ -49,6 +53,8 @@ export default tseslint.config(
         default: 'disallow',
         rules: [
           { from: ['contracts'], allow: ['contracts'] },
+          { from: ['kernel'], allow: ['kernel'] },
+          { from: ['server'], allow: ['server', 'kernel', 'contracts', 'content'] },
           { from: ['viewers'], allow: ['viewers'] },
           { from: ['auth'], allow: ['auth', 'contracts'] },
           { from: ['content'], allow: ['content', 'contracts'] },
@@ -67,6 +73,8 @@ export default tseslint.config(
         default: 'allow',
         rules: [
           { from: ['contracts'], disallow: platformPackages.filter((p) => p !== 'contracts').map((p) => `@platform/${p}`) },
+          { from: ['kernel'], disallow: platformPackages.filter((p) => p !== 'kernel').map((p) => `@platform/${p}`) },
+          { from: ['server'], disallow: ['@platform/auth', '@platform/viewers', '@platform/editor', '@platform/comments', '@platform/site'] },
           { from: ['viewers'], disallow: platformPackages.filter((p) => p !== 'viewers').map((p) => `@platform/${p}`) },
           { from: ['auth'], disallow: ['@platform/content', '@platform/viewers', '@platform/editor', '@platform/site'] },
           { from: ['content'], disallow: ['@platform/auth', '@platform/viewers', '@platform/editor', '@platform/site'] },

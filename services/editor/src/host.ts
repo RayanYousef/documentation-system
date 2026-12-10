@@ -3,8 +3,14 @@
 // imports an AuthProvider or ContentBackend implementation, the site, or the bundler.
 import type { AuthProvider, ContentBackend, PlatformConfig, Session } from '@platform/contracts';
 
-/** Where saves go: 'github' commits to the deploy branch; 'local-disk' writes the dev server's working tree. */
-export type EditMode = 'github' | 'local-disk';
+/**
+ * Where saves go: 'github' commits to the deploy branch from the browser; 'server' goes through the docs server,
+ * which saves and rebuilds the site; 'local-disk' writes the dev server's working tree.
+ */
+export type EditMode = 'github' | 'server' | 'local-disk';
+
+/** What must finish before a save shows on the built site. */
+export const publishStep = (mode: EditMode): string => (mode === 'server' ? 'the rebuild' : 'the deploy');
 
 /** Blocks in-site navigation while there are unsaved edits. Returns the release function. */
 export interface NavigationGuard {

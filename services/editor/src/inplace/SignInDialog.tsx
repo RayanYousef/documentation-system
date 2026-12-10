@@ -1,7 +1,7 @@
 // The sign-in modal shown on the first Edit of a tab (no remembered session, or it stopped working).
 // The input and its wording come from the panel registered for the host's AuthProvider.
 import { useState, type FormEvent } from 'react';
-import type { Identity, Session } from '@platform/contracts';
+import type { Credentials, Identity, Session } from '@platform/contracts';
 import type { InPlaceHost } from '../host.js';
 import { Modal } from '../components/Modal.js';
 import { SIGN_IN_PANELS } from './signInPanels.js';
@@ -16,7 +16,7 @@ export interface SignInDialogProps {
 
 export function SignInDialog({ host, initialError = '', onSignedIn, onCancel }: SignInDialogProps) {
   const panel = SIGN_IN_PANELS[host.auth.id];
-  const [value, setValue] = useState('');
+  const [values, setValues] = useState<Record<string, string>>({});
   const [remember, setRemember] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(initialError);
@@ -30,22 +30,26 @@ export function SignInDialog({ host, initialError = '', onSignedIn, onCancel }: 
     );
   }
 
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
+  const signIn = async (credentials: Credentials) => {
     setBusy(true); setError('');
     try {
-      const session = await host.auth.login(panel.toCredentials(value.trim()));
+      const session = await host.auth.login(credentials);
       const identity = await host.auth.verify(session);
       onSignedIn(session, identity, remember);
     } catch (err) { setError((err as Error).message); } finally { setBusy(false); }
   };
+  const trimmed = Object.fromEntries(panel.fields.map((f) => [f.key, f.keepSpaces ? values[f.key] ?? '' : (values[f.key] ?? '').trim()]));
+  const complete = panel.fields.every((f) => trimmed[f.key]);
+  const submit = (e: FormEvent) => { e.preventDefault(); void signIn(panel.toCredentials(trimmed)); };
 
   return (
     <Modal title="Sign in to edit" onClose={busy ? undefined : onCancel}>
       <p>{panel.intro(host)}</p>
       <form onSubmit={submit}>
-        <input aria-label={panel.label} type={panel.secret ? 'password' : 'text'} placeholder={panel.placeholder} value={value} autoComplete="off" autoFocus
-          onChange={(e) => setValue(e.target.value)} />
+        {panel.fields.map((f, i) => (
+          <input key={f.key} aria-label={f.label} type={f.secret ? 'password' : f.type ?? 'text'} placeholder={f.placeholder} value={values[f.key] ?? ''}
+            autoComplete={f.autoComplete ?? 'off'} autoFocus={i === 0} onChange={(e) => setValues((v) => ({ ...v, [f.key]: e.target.value }))} />
+        ))}
         <label className="ped-check">
           <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} /> Remember on this device
         </label>
@@ -56,10 +60,11 @@ export function SignInDialog({ host, initialError = '', onSignedIn, onCancel }: 
           </p>
         )}
         <div className="ped-actions">
-          <button className="ped-btn" type="submit" disabled={busy || !value.trim()}>{busy ? 'Verifying...' : 'Sign in'}</button>
+          <button className="ped-btn" type="submit" disabled={busy || !complete}>{busy ? 'Verifying...' : 'Sign in'}</button>
           <button className="ped-btn ped-btn--secondary" type="button" onClick={onCancel} disabled={busy}>Cancel</button>
         </div>
       </form>
+      {panel.alternatives?.(host, (c) => void signIn(c))}
     </Modal>
   );
 }
