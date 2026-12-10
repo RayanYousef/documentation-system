@@ -84,7 +84,7 @@ export class GithubBrowserBackend implements ContentBackend {
     return { path: pagePath, text: await this.git.getBlobText(e.sha), etag: e.sha };
   }
 
-  private async commitChanges(version: VersionId, changes: PageChange[], opts: MutationOptions, { head, entries }: Snapshot): Promise<WriteResult> {
+  private async commitChanges(version: VersionId, changes: PageChange[], opts: MutationOptions, { head }: Snapshot): Promise<WriteResult> {
     if (isFrozen(version)) throw new ContentError('FROZEN', `Version ${version} is frozen; edit the Latest docs instead`);
     const cs = planPageChanges(changes);
     const prefix = this.bundlePrefix(version);

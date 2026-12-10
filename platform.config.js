@@ -1,6 +1,6 @@
 // Single source of truth for identity, enabled features, auth/content wiring and code repos.
 // Read by site/docusaurus.config.js (and the in-place editor's composition root in site/src/platform/inplace),
-// scripts/okf.mjs and CI.
+// and CI.
 // No secrets here: this file is bundled into the browser.
 // Field reference: site/docs/platform/ (rendered at <siteUrl><baseUrl>platform/) and
 // packages/contracts/src/platform-config.ts (the PlatformConfig type).
@@ -42,13 +42,11 @@ const platformConfig = {
   // token). On `npm start` saves go to the dev server's same-origin disk endpoint (no commit) unless
   // PLATFORM_EDIT_BACKEND=github is set. 'http' + `url` names a serveContentBackend endpoint (tools/tests).
   content: { backend: 'github-browser' },
-  // Code repositories the docs may cite in `resource` / `sources` (validator rule `undeclared-repo`).
-  // One entry per owner/repo: the generator writes one code map per entry
-  // (`docs/code-maps/<owner>--<repo>.md`) covering EVERY path cited in that repository, and
-  // publishVersion resolves one pin per entry. This repository hosts both the sample Unity project
-  // (examples/unity-project) and the platform code (packages/, services/, site/src, scripts/), and the
-  // single entry below covers both; a second entry for the same owner/repo would only duplicate the
-  // code map and the pin. `pathPrefix` does not restrict coverage: it is the default resource folder the
+  // Code repositories the docs may cite in `resource` / `sources`.
+  // One entry per owner/repo: publishVersion resolves one pin per entry. This repository hosts both the
+  // sample Unity project (examples/unity-project) and the platform code (packages/, services/, site/src,
+  // scripts/), and the single entry below covers both; a second entry for the same owner/repo would only
+  // duplicate the pin. `pathPrefix` does not restrict coverage: it is the default resource folder the
   // editor's New page dialog proposes (first entry only), so it points at the sample project.
   codeRepos: [
     {

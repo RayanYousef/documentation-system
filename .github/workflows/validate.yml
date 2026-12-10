@@ -15,9 +15,7 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - name: Build packages and services
-        run: npm run build -w @platform/contracts -w @platform/okf-core -w @platform/viewers -w @platform/auth -w @platform/content
-      - name: OKF validate (Latest + frozen versions, stale check)
-        run: npm run okf:check
+        run: npm run build -w @platform/contracts -w @platform/viewers -w @platform/auth -w @platform/content
       - name: Lint (import boundaries)
         run: npm run lint
       - name: Unit and contract tests

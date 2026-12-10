@@ -11,7 +11,6 @@ import { MarkdownPlugin, convertChildrenDeserialize, convertNodesSerialize, defa
 import type { SlateEditor, TElement, Value } from 'platejs';
 import type { ComponentsManifest } from '@platform/contracts';
 import type { Code, Paragraph, RootContent, Table } from 'mdast';
-import type { MdxJsxFlowElement } from 'mdast-util-mdx-jsx';
 import remarkDirective from 'remark-directive';
 import remarkGfm from 'remark-gfm';
 import remarkParse from 'remark-parse';
