@@ -1,8 +1,6 @@
 // Two saves in a row within a minute (the live site has a 60 second HTTP cache on GitHub reads), a save of a
 // different page right after, and a save after Raw edits. Every save must be on top of the one before it.
-import { test, expect, openEditor, body, caretAfter, save, fileOnMain, commitMessages, editButton, bundleOnMain } from './support';
-import { generateBundle } from '@platform/okf-core';
-import platform from '../../platform.config.js';
+import { test, expect, openEditor, body, caretAfter, save, fileOnMain, commitMessages, editButton, changedInLastCommit } from './support';
 
 const INVENTORY = 'site/docs/systems/inventory.md';
 
@@ -30,13 +28,7 @@ test('two saves of the same page within a minute: the second starts from the fir
   const messages = commitMessages(gh);
   expect(messages.length).toBe(before + 2);
   expect(messages.slice(0, 2)).toEqual(['Second save', 'First save']);
-  expect((fileOnMain(gh, 'site/docs/log.md')!.match(/Inventory\]\(\/systems\/inventory\.md\) - (First|Second) save/g) ?? []).length).toBe(2);
-
-  // Nothing generated is stale after two saves.
-  const files = bundleOnMain(gh);
-  const gen = generateBundle(files, { codeRepos: platform.codeRepos });
-  expect(gen.problems).toEqual([]);
-  for (const [p, t] of Object.entries(gen.writes)) expect(t, `${p} is stale`).toBe(files[p]);
+  expect(changedInLastCommit(gh)).toEqual([INVENTORY]);
 });
 
 test('three saves in a row, the last after a reload: every edit is there', async ({ page, gh }) => {
@@ -52,7 +44,7 @@ test('three saves in a row, the last after a reload: every edit is there', async
   expect(fileOnMain(gh, INVENTORY)).toContain('Edit 1. Edit 2. Edit 3.');
 });
 
-test('saving one page and then another keeps both pages and the log', async ({ page, gh }) => {
+test('saving one page and then another keeps both pages', async ({ page, gh }) => {
   await openEditor(page, 'systems/inventory');
   await caretAfter(page, 'An inventory is a fixed-size array');
   await page.keyboard.type(' Inventory note.');
@@ -69,7 +61,5 @@ test('saving one page and then another keeps both pages and the log', async ({ p
 
   expect(fileOnMain(gh, INVENTORY)).toContain('Inventory note.');
   expect(fileOnMain(gh, 'site/docs/getting-started.md')).toContain('Started note.');
-  const log = fileOnMain(gh, 'site/docs/log.md')!;
-  expect(log).toContain('/systems/inventory.md');
-  expect(log).toContain('/getting-started.md');
+  expect(changedInLastCommit(gh)).toEqual(['site/docs/getting-started.md']);
 });

@@ -1,7 +1,7 @@
 // Wraps the doc footer's "Edit this page" link (swizzle --wrap):
 // - an editable Latest page: a button that opens the in-place editor at the top of the page
 // - a frozen version: nothing (frozen pages are never edited)
-// - anything else (generated pages such as the change log): the original link to the file on GitHub
+// - anything else: the original link to the file on GitHub
 import React from 'react';
 import clsx from 'clsx';
 import EditThisPage from '@theme-original/EditThisPage';

@@ -91,7 +91,6 @@ test('on the dev server a new page and an edit are written to disk, with no comm
 
   await expect(page.getByTestId('saved-banner')).toContainText('Saved to disk');
   await expect.poll(() => readFileSync(file, 'utf8')).toContain('Written by the dev-mode test.');
-  expect(readFileSync(path.join(DOCS, 'log.md'), 'utf8')).toContain('E2E Dev Temp');
   expect(git('rev-parse', 'HEAD')).toBe(headBefore); // saved on disk only: no commit
   expect(git('status', '--porcelain', '--', 'site/docs')).toContain(TEMP_PAGE);
 

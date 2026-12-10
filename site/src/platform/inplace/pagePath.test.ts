@@ -20,11 +20,6 @@ describe('toEditablePage', () => {
     expect(doc('@site/docs/systems/inventory.md', '1.0.0')).toBeNull();
   });
 
-  it('never offers generated files', () => {
-    expect(doc('@site/docs/log.md')).toBeNull();
-    expect(doc('@site/docs/code-maps/RayanYousef--documentation-system.md')).toBeNull();
-  });
-
   it('refuses anything outside site/docs or not Markdown', () => {
     expect(doc('@site/src/pages/index.md')).toBeNull();
     expect(doc('@site/docs/data.json')).toBeNull();

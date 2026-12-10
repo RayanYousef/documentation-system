@@ -1,12 +1,10 @@
-// Copies the OKF artifacts the editor and agents fetch at runtime into static/platform/.
+// Writes the files the site fetches at runtime into static/platform/: the components list, the version list
+// and one search index per docs version.
 // Runs as `prebuild`/`prestart`. Importable for tests; executes when run directly.
-import { readFile, writeFile, mkdir, access } from 'node:fs/promises';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readBundle } from '@platform/okf-core/node';
-import { buildSearchIndex } from '@platform/content';
-
-const exists = (p) => access(p).then(() => true, () => false);
+import { buildSearchIndex, readDocs } from '@platform/content/node';
 
 export async function buildPlatformArtifacts(siteDir) {
   const out = path.join(siteDir, 'static', 'platform');
@@ -20,10 +18,7 @@ export async function buildPlatformArtifacts(siteDir) {
 
   const bundles = [['current', path.join(siteDir, 'docs')], ...versions.map((v) => [v, path.join(siteDir, 'versioned_docs', `version-${v}`)])];
   for (const [id, dir] of bundles) {
-    const manifest = path.join(dir, 'manifest.json');
-    if (await exists(manifest)) await put(`manifest-${id}.json`, await readFile(manifest, 'utf8'));
-    const files = await readBundle(dir);
-    await put(`search-index-${id}.json`, JSON.stringify(await buildSearchIndex(files)));
+    await put(`search-index-${id}.json`, JSON.stringify(await buildSearchIndex(await readDocs(dir))));
   }
   return written;
 }

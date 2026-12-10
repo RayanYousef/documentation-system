@@ -7,7 +7,7 @@ import { parseCommentsFile } from '@platform/content/comments';
 
 const exists = (p) => access(p).then(() => true, () => false);
 /** Files Docusaurus does not render (docusaurus.config.js `exclude`), plus hidden ones. */
-const NOT_A_PAGE = (name) => name.startsWith('_') || name.startsWith('.') || name === 'AGENTS.md' || name === 'README.md';
+const NOT_A_PAGE = (name) => name.startsWith('_') || name.startsWith('.') || name === 'README.md';
 
 /** Bundle-relative paths of the Latest doc pages (`*.md`, `*.mdx`) under `docsDir`. */
 export async function listDocPages(docsDir, rel = '') {

@@ -1,10 +1,8 @@
-import { generateBundle, analyzeBundle, validateBundle } from '@platform/okf-core';
-import platform from '../../platform.config.js';
-import { test, expect, openEditor, body, save, caretAfter, fileOnMain, commitMessages, bundleOnMain, button } from './support';
+import { test, expect, openEditor, body, save, caretAfter, fileOnMain, commitMessages, changedInLastCommit, button } from './support';
 
 const PAGE = 'site/docs/systems/inventory.md';
 
-test('edit the body, save: one commit on main with the page, log entry and regenerated files; the page shows it until the deploy', async ({ page, gh }) => {
+test('edit the body, save: one commit on main with the page; the page shows it until the deploy', async ({ page, gh }) => {
   const before = commitMessages(gh).length;
   await openEditor(page, 'systems/inventory');
   await caretAfter(page, 'An inventory is a fixed-size array');
@@ -22,14 +20,8 @@ test('edit the body, save: one commit on main with the page, log entry and regen
   expect(messages[0]).toBe('Explain inventory slots');
   const text = fileOnMain(gh, PAGE)!;
   expect(text).toContain('Typed in place.');
-  expect(fileOnMain(gh, 'site/docs/log.md')).toMatch(/\[Inventory\]\(\/systems\/inventory\.md\) - Explain inventory slots\. \(by Mira Okonkwo\)/);
-
-  // The committed tree is valid and nothing generated is stale.
-  const files = bundleOnMain(gh);
-  const gen = generateBundle(files, { codeRepos: platform.codeRepos });
-  expect(gen.problems).toEqual([]);
-  for (const [p, t] of Object.entries(gen.writes)) expect(t, `${p} is stale`).toBe(files[p]);
-  expect(validateBundle(analyzeBundle(files), files, { codeRepos: platform.codeRepos })).toEqual([]);
+  // The commit holds the page and nothing else.
+  expect(changedInLastCommit(gh)).toEqual([PAGE]);
 
   // The saved text is shown in place of the (older) built page, also after a reload.
   await expect(page.locator('.markdown').filter({ hasText: 'Typed in place.' }).first()).toBeVisible();

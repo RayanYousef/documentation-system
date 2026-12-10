@@ -206,14 +206,12 @@ export async function deleteOnMain(gh: FakeGitHub, repoPath: string, message = '
   await new GitDataClient({ owner: OWNER, repo: REPO, token: null, fetch: gh.fetch }).commitFiles('main', {}, [repoPath], message, { name: 'Other', email: 'other@example.com' });
 }
 
-/** The docs bundle on main as bundle-relative text files (for okf-core checks). */
-export function bundleOnMain(gh: FakeGitHub): Record<string, string> {
+/** Repo paths the newest commit on main added, changed or deleted, compared with its parent. Sorted. */
+export function changedInLastCommit(gh: FakeGitHub): string[] {
   const head = gh.commits.get(gh.refs.get('heads/main')!)!;
-  const out: Record<string, string> = {};
-  for (const [p, sha] of Object.entries(gh.trees.get(head.tree)!)) {
-    if (p.startsWith('site/docs/') && /\.(md|json)$/.test(p)) out[p.slice('site/docs/'.length)] = new TextDecoder().decode(gh.blobs.get(sha)!);
-  }
-  return out;
+  const now = gh.trees.get(head.tree)!;
+  const parent = head.parents[0] ? gh.trees.get(gh.commits.get(head.parents[0])!.tree)! : {};
+  return [...new Set([...Object.keys(now), ...Object.keys(parent)])].filter((p) => now[p] !== parent[p]).sort();
 }
 
 /**

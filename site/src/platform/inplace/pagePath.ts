@@ -13,15 +13,12 @@ export interface DocInfo {
 }
 
 const LATEST_PREFIX = '@site/docs/';
-/** Generated files: written by okf:generate / every save, never by hand. */
-const GENERATED = [/^log\.md$/, /^code-maps\//];
 
-/** The editable page for a doc, or null (frozen versions, generated files, anything outside site/docs). */
+/** The editable page for a doc, or null (frozen versions, anything outside site/docs). */
 export function toEditablePage({ source, version, title }: DocInfo): EditablePage | null {
   if (version !== 'current' || !source.startsWith(LATEST_PREFIX)) return null;
   const path = source.slice(LATEST_PREFIX.length);
   if (!/\.mdx?$/.test(path) || path.split('/').some((s) => s === '..' || s.startsWith('.'))) return null;
-  if (GENERATED.some((r) => r.test(path))) return null;
   const file = path.split('/').at(-1)!;
   return { version: 'current', path, title, isIndex: /^index\.mdx?$/.test(file) };
 }

@@ -1,4 +1,4 @@
-// Whether the current doc can be edited in place (Latest docs, not generated files, editing enabled).
+// Whether the current doc can be edited in place (Latest docs, editing enabled).
 import { useDoc } from '@docusaurus/plugin-content-docs/client';
 import { usePluginData } from '@docusaurus/useGlobalData';
 import { toEditablePage, type EditablePage } from '@site/src/platform/inplace/pagePath';

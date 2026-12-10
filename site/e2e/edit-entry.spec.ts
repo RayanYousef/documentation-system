@@ -1,7 +1,7 @@
 import { test, expect, editButton, button, signInWithToken, body } from './support';
 
 test.describe('Edit entry points', () => {
-  test('Edit shows on Latest pages and folder intros, not on frozen versions or generated pages', async ({ page, gh: _gh }) => {
+  test('Edit shows on Latest pages and folder intros, not on frozen versions', async ({ page, gh: _gh }) => {
     await page.goto('systems/inventory');
     await expect(editButton(page)).toBeVisible();
     await page.goto('systems/');
@@ -11,10 +11,6 @@ test.describe('Edit entry points', () => {
     await expect(page.locator('article h1').first()).toBeVisible();
     await expect(editButton(page)).toHaveCount(0);
     await expect(page.locator('.theme-edit-this-page')).toHaveCount(0);
-
-    await page.goto('log');
-    await expect(page.locator('article h1').first()).toBeVisible();
-    await expect(editButton(page)).toHaveCount(0);
   });
 
   test('the footer "Edit this page" opens the same in-place editor', async ({ page, gh: _gh }) => {

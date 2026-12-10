@@ -30,7 +30,5 @@ test('another page changed meanwhile: the save is retried on the new head and ke
   await save(page);
   await expect(page.getByTestId('saved-banner')).toBeVisible();
   expect(fileOnMain(gh, PAGE)).toContain('title: Inventory and stacks');
-  const manifest = fileOnMain(gh, 'site/docs/manifest.json')!;
-  expect(manifest).toContain('Inventory and stacks');
-  expect(manifest).toContain('changed meanwhile');
+  expect(fileOnMain(gh, other)).toContain('changed meanwhile');
 });

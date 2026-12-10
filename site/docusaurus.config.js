@@ -51,8 +51,8 @@ const config = {
         sidebarPath: './sidebars.js',
         routeBasePath: '/',
         editUrl: `${repoUrl}/edit/${platform.deployBranch}/${platform.sitePath}/`,
-        // OKF reserved files that must not become pages, plus Docusaurus defaults.
-        exclude: ['**/AGENTS.md', '**/README.md', '**/_*.{js,jsx,ts,tsx,md,mdx}', '**/_*/**', '**/*.test.{js,jsx,ts,tsx}', '**/__tests__/**'],
+        // Files that must not become pages, plus Docusaurus defaults.
+        exclude: ['**/README.md', '**/_*.{js,jsx,ts,tsx,md,mdx}', '**/_*/**', '**/*.test.{js,jsx,ts,tsx}', '**/__tests__/**'],
         lastVersion: 'current',
         versions: { current: { label: 'Latest' }, ...Object.fromEntries(versions.map((v) => [v, { label: v }])) },
       },

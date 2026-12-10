@@ -1,11 +1,11 @@
-import { test, expect, openEditor, button, fileOnMain, commitMessages } from './support';
+import { test, expect, openEditor, button, fileOnMain, commitMessages, changedInLastCommit } from './support';
 
 const menu = async (page: import('@playwright/test').Page, item: string) => {
   await button(page, 'Page actions').click();
   await page.getByRole('menuitem', { name: item }).click();
 };
 
-test('New page in this folder: path prefilled, one commit with the page, its index bullet, manifest and log', async ({ page, gh }) => {
+test('New page in this folder: path prefilled, one commit with the page', async ({ page, gh }) => {
   await openEditor(page, 'systems/inventory');
   await menu(page, 'New page in this folder...');
   const dialog = page.getByRole('dialog', { name: 'New page' });
@@ -19,14 +19,11 @@ test('New page in this folder: path prefilled, one commit with the page, its ind
   await expect(page.getByTestId('edit-status')).toContainText('Created systems/status-effects.md');
   expect(commitMessages(gh)[0]).toBe('Add systems/status-effects.md');
   expect(fileOnMain(gh, 'site/docs/systems/status-effects.md')).toContain('title: Status Effects');
-  expect(fileOnMain(gh, 'site/docs/systems/index.md')).toContain('[Status Effects](status-effects.md)');
-  expect(fileOnMain(gh, 'site/docs/manifest.json')).toContain('status-effects.md');
-  expect(fileOnMain(gh, 'site/docs/log.md')).toContain('**Add**: [Status Effects](/systems/status-effects.md)');
+  expect(changedInLastCommit(gh)).toEqual(['site/docs/systems/status-effects.md']);
 });
 
-test('Rename moves the page in one commit (delete + add) and regenerates the index', async ({ page, gh }) => {
+test('Rename moves the page in one commit (delete + add)', async ({ page, gh }) => {
   const before = commitMessages(gh).length;
-  // A page no other page links to (renaming a linked page is refused by validation: broken links).
   await openEditor(page, 'decisions/2026-08-ecs-vs-monobehaviour');
   await menu(page, 'Rename...');
   const dialog = page.getByRole('dialog', { name: 'Rename page' });
@@ -36,7 +33,7 @@ test('Rename moves the page in one commit (delete + add) and regenerates the ind
   expect(commitMessages(gh).length).toBe(before + 1);
   expect(fileOnMain(gh, 'site/docs/decisions/2026-08-ecs-vs-monobehaviour.md')).toBeNull();
   expect(fileOnMain(gh, 'site/docs/decisions/ecs-or-monobehaviour.md')).not.toBeNull();
-  expect(fileOnMain(gh, 'site/docs/decisions/index.md')).toContain('(ecs-or-monobehaviour.md)');
+  expect(changedInLastCommit(gh)).toEqual(['site/docs/decisions/2026-08-ecs-vs-monobehaviour.md', 'site/docs/decisions/ecs-or-monobehaviour.md']);
 });
 
 test('Delete asks in a dialog, commits and goes to the folder page', async ({ page, gh }) => {
