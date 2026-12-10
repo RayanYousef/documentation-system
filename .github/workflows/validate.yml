@@ -15,7 +15,9 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - name: Build packages and services
-        run: npm run build -w @platform/contracts -w @platform/viewers -w @platform/auth -w @platform/content
+        run: npm run build -w @platform/contracts -w @platform/kernel -w @platform/viewers -w @platform/auth -w @platform/content -w @platform/server
+      - name: Docs map (OKF Core; fails on any page that needs repair)
+        run: npm run okf
       - name: Lint (import boundaries)
         run: npm run lint
       - name: Unit and contract tests

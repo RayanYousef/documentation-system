@@ -57,7 +57,7 @@ export function InPlaceEditor({ host, page, skin, onExit }: InPlaceEditorProps) 
   const [versions, setVersions] = useState<string[]>([]);
   const [barHeight, setBarHeight] = useState<number | null>(null);
   const exited = useRef(false);
-  const defaultMessage = page.isIndex ? `Update ${page.path} intro` : `Update ${page.title}`;
+  const defaultMessage = `Update ${page.title}`;
 
   useEffect(() => { void loadComponentsManifest(host.componentsUrl).then(setComponents); }, [host.componentsUrl]);
   // Leaving with "discard" confirmed: the unmount that follows must not keep the edits as a draft.
@@ -205,8 +205,8 @@ export function InPlaceEditor({ host, page, skin, onExit }: InPlaceEditorProps) 
         <div className="ped-ui" data-platform-editing="" style={rootStyle}>
           <EditBar
             mode={state.mode} onMode={switchMode}
-            settingsOpen={page.isIndex ? null : settingsOpen} onToggleSettings={() => setSettingsOpen(!settingsOpen)}
-            actions={<PageActionsMenu who={session.identity.name} canPageOps={host.capabilities.pageOps} canPublish={host.capabilities.publish && session.identity.role === 'editor'} isIndex={page.isIndex} disabled={saving} onAction={(a) => void onAction(a)} />}
+            settingsOpen={settingsOpen} onToggleSettings={() => setSettingsOpen(!settingsOpen)}
+            actions={<PageActionsMenu who={session.identity.name} canPageOps={host.capabilities.pageOps} canPublish={host.capabilities.publish && session.identity.role === 'editor'} isOverview={page.isOverview} disabled={saving} onAction={(a) => void onAction(a)} />}
             message={state.message} defaultMessage={defaultMessage} onMessage={(m) => dispatch({ type: 'message', message: m })}
             dirty={state.dirty} saving={saving} canSave={state.phase === 'editing'} onCancel={cancel} onSave={() => void save()}
             status={state.status} onHeight={setBarHeight} />
@@ -220,7 +220,7 @@ export function InPlaceEditor({ host, page, skin, onExit }: InPlaceEditorProps) 
             </div>
           )}
           <ProblemList problems={state.problems} title="Validation problems" />
-          {settingsOpen && !page.isIndex && fields && state.mode === 'visual' && (
+          {settingsOpen && fields && state.mode === 'visual' && (
             <PageSettingsPanel backend={session.backend} fields={fields} readOnly={saving} onChange={setFields} />
           )}
           <div className="theme-doc-markdown markdown">

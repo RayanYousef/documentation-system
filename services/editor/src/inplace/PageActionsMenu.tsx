@@ -9,13 +9,13 @@ export interface PageActionsMenuProps {
   who: string;
   canPageOps: boolean;
   canPublish: boolean;
-  /** Folder intros cannot be renamed or deleted here (they hold the folder's generated index). */
-  isIndex: boolean;
+  /** A folder's overview.md cannot be renamed or deleted here: every folder of the docs needs one (OKF Core). */
+  isOverview: boolean;
   disabled: boolean;
   onAction(action: PageAction): void;
 }
 
-export function PageActionsMenu({ who, canPageOps, canPublish, isIndex, disabled, onAction }: PageActionsMenuProps) {
+export function PageActionsMenu({ who, canPageOps, canPublish, isOverview, disabled, onAction }: PageActionsMenuProps) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -39,8 +39,8 @@ export function PageActionsMenu({ who, canPageOps, canPublish, isIndex, disabled
           <div className="ped-menu-who">Signed in as {who}</div>
           {canPageOps && <>
             {item('new', 'New page in this folder...')}
-            {item('rename', 'Rename...', !isIndex)}
-            {item('delete', 'Delete...', !isIndex)}
+            {item('rename', 'Rename...', !isOverview)}
+            {item('delete', 'Delete...', !isOverview)}
           </>}
           {canPublish && item('publish', 'Publish version...')}
           <hr />

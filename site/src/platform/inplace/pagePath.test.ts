@@ -1,18 +1,26 @@
 import { describe, it, expect } from 'vitest';
-import { pageUrl, toEditablePage } from './pagePath';
+import { isGeneratedFolderList, pageUrl, toEditablePage } from './pagePath';
 
 const doc = (source: string, version = 'current', title = 'T') => toEditablePage({ source, version, title });
 
 describe('toEditablePage', () => {
   it('maps a Latest doc source to its bundle path', () => {
-    expect(doc('@site/docs/systems/inventory.md', 'current', 'Inventory')).toEqual({ version: 'current', path: 'systems/inventory.md', title: 'Inventory', isIndex: false });
+    expect(doc('@site/docs/systems/inventory.md', 'current', 'Inventory')).toEqual({ version: 'current', path: 'systems/inventory.md', title: 'Inventory', isOverview: false });
     expect(doc('@site/docs/getting-started.md')?.path).toBe('getting-started.md');
     expect(doc('@site/docs/guide.mdx')?.path).toBe('guide.mdx');
   });
 
-  it('marks folder intros', () => {
-    expect(doc('@site/docs/systems/index.md')).toMatchObject({ path: 'systems/index.md', isIndex: true });
-    expect(doc('@site/docs/index.md')).toMatchObject({ path: 'index.md', isIndex: true });
+  it('marks folder overviews', () => {
+    expect(doc('@site/docs/systems/overview.md')).toMatchObject({ path: 'systems/overview.md', isOverview: true });
+    expect(doc('@site/docs/overview.md')).toMatchObject({ path: 'overview.md', isOverview: true });
+  });
+
+  it('never offers the generated folder lists', () => {
+    expect(doc('@site/docs/systems/index.md')).toBeNull();
+    expect(doc('@site/docs/index.md')).toBeNull();
+    expect(isGeneratedFolderList('@site/docs/systems/index.md')).toBe(true);
+    expect(isGeneratedFolderList('@site/docs/systems/overview.md')).toBe(false);
+    expect(isGeneratedFolderList('@site/versioned_docs/version-1.0.0/index.md')).toBe(false);
   });
 
   it('never offers frozen versions', () => {

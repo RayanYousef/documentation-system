@@ -3,6 +3,7 @@ import { themes as prismThemes } from 'prism-react-renderer';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import versions from './versions.json' with { type: 'json' };
+import { okfFrontMatter } from './plugins/okf-front-matter.mjs';
 
 // The platform config: platform.config.js, or the file PLATFORM_CONFIG names (relative to the repository root),
 // for example `PLATFORM_CONFIG=platform.server.config.js` for a site served by the docs server.
@@ -27,7 +28,14 @@ export default async function createConfig() {
     organizationName: platform.organizationName,
     projectName: platform.projectName,
     onBrokenLinks: 'throw',
-    markdown: { hooks: { onBrokenMarkdownLinks: 'warn' } },
+    markdown: {
+      hooks: { onBrokenMarkdownLinks: 'warn' },
+      // Titles for the folder lists that OKF Core generates (site/plugins/okf-front-matter.mjs).
+      parseFrontMatter: async (params) => {
+        const result = await params.defaultParseFrontMatter(params);
+        return { ...result, frontMatter: okfFrontMatter({ ...params, frontMatter: result.frontMatter }) };
+      },
+    },
     i18n: { defaultLocale: 'en', locales: ['en'] },
     // buildSha: the commit this build was made from (CI sets PLATFORM_BUILD_SHA). In-place editing keeps
     // showing a just-saved page until a build from a newer commit is served.

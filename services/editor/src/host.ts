@@ -34,8 +34,8 @@ export interface EditablePage {
   /** Bundle-relative POSIX path, for example "systems/inventory.md". */
   path: string;
   title: string;
-  /** A folder intro (`index.md`): inline title only. */
-  isIndex: boolean;
+  /** The folder's `overview.md` (OKF Core): edited like any page, but never renamed or deleted. */
+  isOverview: boolean;
 }
 
 export interface InPlaceHost {
@@ -55,7 +55,7 @@ export interface InPlaceHost {
   sessionStore: SessionStore;
   navigation: NavigationGuard;
   urls: {
-    /** Site URL of a bundle page ("systems/index.md" -> "/base/systems/"), or null when unknown. */
+    /** Site URL of a bundle page ("systems/index.md", the generated folder page -> "/base/systems/"), or null when unknown. */
     pageUrl(pagePath: string): string | null;
     /** Web URL of a commit, or null (dev mode). */
     commitUrl(sha: string): string | null;

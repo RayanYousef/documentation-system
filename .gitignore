@@ -17,3 +17,6 @@ site/playwright-report/
 
 # Docs server data on this machine: users, session secret, site build (services/server/server.config.json)
 .data/
+# OKF Core maps: written by scripts/okf-generate.cjs before every site build and dev start (site/scripts/okf-maps.mjs).
+site/docs/**/index.md
+site/docs/manifest.json

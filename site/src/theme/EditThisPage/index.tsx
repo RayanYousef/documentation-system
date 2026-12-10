@@ -1,6 +1,6 @@
 // Wraps the doc footer's "Edit this page" link (swizzle --wrap):
 // - an editable Latest page: a button that opens the in-place editor at the top of the page
-// - a frozen version: nothing (frozen pages are never edited)
+// - a frozen version or a generated folder list: nothing (never edited)
 // - anything else: the original link to the file on GitHub
 import React from 'react';
 import clsx from 'clsx';
@@ -16,8 +16,8 @@ import styles from '@site/src/components/InPlaceEdit/styles.module.css';
 type Props = WrapperProps<typeof EditThisPageType>;
 
 export default function EditThisPageWrapper(props: Props) {
-  const { page, frozen } = useEditablePage();
-  if (frozen) return null;
+  const { page, frozen, generated } = useEditablePage();
+  if (frozen || generated) return null;
   if (!page) return <EditThisPage {...props} />;
   return (
     <button type="button" className={clsx(ThemeClassNames.common.editThisPage, styles.footerEdit)}

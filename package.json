@@ -12,6 +12,7 @@
     "build": "npm run build --workspaces --if-present",
     "test": "vitest run",
     "lint": "eslint .",
+    "okf": "node scripts/okf-generate.cjs site/docs",
     "typecheck": "tsc -b packages/contracts packages/kernel packages/viewers services/auth services/content services/server services/editor services/comments && tsc -p site/tsconfig.json",
     "site:build": "npm run build -w @platform/site",
     "site:start": "npm run start -w @platform/site",

@@ -24,7 +24,7 @@ beforeAll(() => {
 
 const RESOURCE = 'resource: https://github.com/o/r/blob/main/Assets/Inventory.cs';
 const PAGE = `---\ntitle: Inventory\ndescription: Explains how items are stored.\ntype: system\n${RESOURCE}\n---\n\nItems stack.\n`;
-const INDEX = '---\ntitle: Systems\n---\n\nIntro.\n';
+const OVERVIEW = '---\ntype: group\ntitle: Systems\ndescription: The game systems.\n---\n\nIntro.\n';
 const SESSION: Session = { provider: 'mock', token: 'mock.tok', createdAt: '2026-10-09T00:00:00Z' };
 const IDENTITY: Identity = { name: 'Mira', login: 'mira', email: 'mira@example.com', role: 'editor' };
 
@@ -98,8 +98,8 @@ async function mount(host: InPlaceHost, page: EditablePage) {
   return { onExit, root };
 }
 const settle = async () => { for (let i = 0; i < 5; i++) await act(async () => { await new Promise((r) => setTimeout(r, 0)); }); };
-const inventory: EditablePage = { version: 'current', path: 'systems/inventory.md', title: 'Inventory', isIndex: false };
-const systems: EditablePage = { version: 'current', path: 'systems/index.md', title: 'Systems', isIndex: true };
+const inventory: EditablePage = { version: 'current', path: 'systems/inventory.md', title: 'Inventory', isOverview: false };
+const systems: EditablePage = { version: 'current', path: 'systems/overview.md', title: 'Systems', isOverview: true };
 const q = <T extends Element = HTMLElement>(sel: string) => container.querySelector<T>(sel) ?? document.body.querySelector<T>(sel);
 const byLabel = (label: string) => q<HTMLInputElement>(`[aria-label="${label}"]`)!;
 const button = (text: string) => [...document.body.querySelectorAll('button')].find((b) => b.textContent?.trim() === text)!;
@@ -329,24 +329,28 @@ describe('InPlaceEditor: editing and saving', () => {
   });
 });
 
-describe('InPlaceEditor: folder intros', () => {
-  it('shows the inline title but no Page settings', async () => {
-    const backend = fakeBackend({ 'systems/index.md': INDEX });
+describe('InPlaceEditor: folder overviews', () => {
+  it('has Page settings like any page, but cannot be renamed or deleted', async () => {
+    const backend = fakeBackend({ 'systems/overview.md': OVERVIEW });
     const h = makeHost(backend);
     h.sessionStore.preset(SESSION);
     await mount(h.host, systems);
     expect(byLabel('Page title').value).toBe('Systems');
-    expect(button('Page settings')).toBeUndefined();
+    expect(button('Page settings')).toBeDefined();
+    await click(button('Page actions'));
+    expect(button('Rename...')!.disabled).toBe(true);
+    expect(button('Delete...')!.disabled).toBe(true);
+    expect(button('New page in this folder...')!.disabled).toBe(false);
   });
 
-  it('saves an intro change with "Update <path> intro"', async () => {
-    const backend = fakeBackend({ 'systems/index.md': INDEX });
+  it('saves with "Update <title>"', async () => {
+    const backend = fakeBackend({ 'systems/overview.md': OVERVIEW });
     const h = makeHost(backend);
     h.sessionStore.preset(SESSION);
     await mount(h.host, systems);
     await type(byLabel('Page title'), 'Game systems');
     await click(button('Save'));
-    expect(backend.writePage).toHaveBeenCalledWith('current', 'systems/index.md', INDEX.replace('title: Systems', 'title: Game systems'), expect.objectContaining({ message: 'Update systems/index.md intro' }));
+    expect(backend.writePage).toHaveBeenCalledWith('current', 'systems/overview.md', OVERVIEW.replace('title: Systems', 'title: Game systems'), expect.objectContaining({ message: 'Update Systems' }));
   });
 });
 

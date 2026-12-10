@@ -98,8 +98,9 @@ export function detectBulletMarker(body: string): Bullet {
   for (const line of body.split('\n')) {
     if (/^\s*(```|~~~)/.test(line)) inFence = !inFence;
     if (inFence) continue;
-    const m = /^ {0,3}([*+-])[ \t]+\S/.exec(line);
-    if (m && !/^ {0,3}([*-])\s*\1\s*\1[\s*-]*$/.test(line)) return m[1] as Bullet;
+    // Any indent: lists inside a component (a tab) are written indented, and they count like the others.
+    const m = /^\s*([*+-])[ \t]+\S/.exec(line);
+    if (m && !/^\s*([*-])\s*\1\s*\1[\s*-]*$/.test(line)) return m[1] as Bullet;
   }
   return '*';
 }

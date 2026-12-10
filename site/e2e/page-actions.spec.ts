@@ -44,7 +44,6 @@ test('Delete asks in a dialog, commits and goes to the folder page', async ({ pa
   await expect(page.getByRole('status').filter({ hasText: 'Deleted assets/forge-props.md' })).toBeVisible();
   expect(commitMessages(gh)[0]).toBe('Delete assets/forge-props.md');
   expect(fileOnMain(gh, 'site/docs/assets/forge-props.md')).toBeNull();
-  expect(fileOnMain(gh, 'site/docs/assets/index.md')).not.toContain('forge-props.md');
 });
 
 test('Publish version (writer, live mode) snapshots the docs and tags the commit', async ({ page, gh }) => {

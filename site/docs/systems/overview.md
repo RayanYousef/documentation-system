@@ -1,6 +1,9 @@
 ---
+type: group
 title: Systems
-sidebar_position: 3
+description: Runtime systems of the Skyforge gameplay layer and how they fit together; open it to find the system page you need.
+sidebar_label: Overview
+sidebar_position: 0
 ---
 
 Runtime systems that make up the Skyforge gameplay layer: how state is stored, how fights resolve, and how the crew's airships stay in sync across the network.

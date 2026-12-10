@@ -84,11 +84,11 @@ describe('dev content endpoint', () => {
   it('writes the page and creates no commit', async () => {
     const before = await commitCount();
     const b = backend();
-    const page = await b.readPage('current', 'systems/index.md');
+    const page = await b.readPage('current', 'systems/overview.md');
     const intro = page.text.replace(/\n\n/, '\n\nEdited from the dev server.\n\n');
-    const res = await b.writePage('current', 'systems/index.md', intro, { message: 'Update systems intro', author, expectedEtag: page.etag });
+    const res = await b.writePage('current', 'systems/overview.md', intro, { message: 'Update systems overview', author, expectedEtag: page.etag });
     expect(res.commitSha).toBe('');
-    expect(await readFile(path.join(siteDir, 'docs', 'systems', 'index.md'), 'utf8')).toContain('Edited from the dev server.');
+    expect(await readFile(path.join(siteDir, 'docs', 'systems', 'overview.md'), 'utf8')).toContain('Edited from the dev server.');
 
     const concept = (await b.listPages('current'))[0]!;
     const cp2 = await b.readPage('current', concept.path);
@@ -98,7 +98,7 @@ describe('dev content endpoint', () => {
     expect(await readFile(path.join(siteDir, 'docs', ...concept.path.split('/')), 'utf8')).toContain('Changed on the dev server for the test.');
     expect(await commitCount()).toBe(before);
     const changed = (await git(repo, 'status', '--porcelain')).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-    expect(changed.sort()).toEqual(['M site/docs/systems/index.md', `M site/docs/${concept.path}`].sort());
+    expect(changed.sort()).toEqual(['M site/docs/systems/overview.md', `M site/docs/${concept.path}`].sort());
   });
 
   it('refuses a missing or wrong token', async () => {

@@ -155,3 +155,12 @@ describe('componentRules', () => {
     }
   });
 });
+
+describe('bullet marker of lists inside tabs', () => {
+  it('keeps "-" when the only lists of the page are inside a tab, also on the second save', () => {
+    const body = '<Tabs>\n<TabItem value="a" label="A" default>\n\n- one\n- two\n\n</TabItem>\n</Tabs>\n';
+    const first = load(body).out();
+    expect(first).toContain('- one');
+    expect(load(first).out()).toBe(first);
+  });
+});

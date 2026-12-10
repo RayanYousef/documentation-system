@@ -4,9 +4,9 @@
   "private": true,
   "scripts": {
     "docusaurus": "docusaurus",
-    "prestart": "node scripts/build-platform-artifacts.mjs",
+    "prestart": "node scripts/okf-maps.mjs && node scripts/build-platform-artifacts.mjs",
     "start": "docusaurus start",
-    "prebuild": "node scripts/build-platform-artifacts.mjs",
+    "prebuild": "node scripts/okf-maps.mjs && node scripts/build-platform-artifacts.mjs",
     "build": "docusaurus build",
     "clear": "docusaurus clear",
     "serve": "docusaurus serve",
