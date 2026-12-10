@@ -1,4 +1,4 @@
-/** Minimal YAML subset (ported from okf-example/tools/okf-generate.js). Nested maps and multi-line scalars are skipped. */
+/** Minimal YAML subset for page headers. Nested maps and multi-line scalars are skipped. */
 function scalar(raw: string): unknown {
   const s = raw.trim();
   if (/^(["']).*\1$/.test(s)) return s.slice(1, -1);

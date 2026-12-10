@@ -36,11 +36,15 @@
 
 ## Current state (2026-12-11)
 
-Uncommitted changes on `chore/remove-old-okf`:
+All six tasks are done and committed on `chore/remove-old-okf`. Results of the final check:
 
-- Task 1 is done and its tests pass (139 passed, 5 skipped in the `content` and `contracts` projects), except Step 9.
-- Task 2 is done except Steps 2, 3 and 4. The editor type-checks. 356 of 357 editor tests pass; the failing one is replaced in Step 2.
-- Tasks 3 to 6 are not started. Until Task 4 is done, `packages/okf-core` still exists but is already missing three files (they were moved), so it no longer builds. That is expected.
+- Type-check and lint: no error.
+- Unit tests: 64 files, 608 passed, 5 skipped.
+- Site build: success, no broken link.
+- Browser tests on the built site: 105 passed, 1 passed on its second try (`links.spec.ts`, not related to this change).
+- Browser tests on the dev server: 3 passed. They cover the hand check of Task 6 Step 3 (an edit is written to disk and changes only the page).
+
+Changes made beyond the written steps: the menu and footer links to the deleted Change Log page were removed from `site/docusaurus.config.js`; `.claude/**` was added to the ESLint ignore list (stale worktree copies there produced lint errors); the rename test no longer expects a folder index to be updated.
 
 ---
 
@@ -82,7 +86,7 @@ Uncommitted changes on `chore/remove-old-okf`:
 Run: `npm run build -w @platform/contracts -w @platform/content` then `npx vitest run --project content --project contracts`
 Result on 2026-12-11: 14 files passed, 139 tests passed, 5 skipped.
 
-- [ ] **Step 9: Add the test for Review Focus 5**
+- [x] **Step 9: Add the test for Review Focus 5**
 
 Create `services/content/test/pages.test.ts`:
 
@@ -125,7 +129,7 @@ describe('checkPage', () => {
 Run: `npx vitest run --project content test/pages.test.ts`
 Expected: PASS (the code exists already). If the `body` value differs only in leading blank lines, correct the expected value in the test to what `parseFrontmatter` returns; do not change the parser.
 
-- [ ] **Step 10: Commit** (only after Ray allows commits)
+- [x] **Step 10: Commit** (only after Ray allows commits)
 
 ```bash
 git add packages/contracts services/content
@@ -149,7 +153,7 @@ git commit -m "refactor(content): save only the changed page; move header reader
 
 - [x] **Step 1: Remove the generated-block node, its Markdown rules, its styles, the folder-intro guard and the local page check; update the tests** (done; `npx tsc -p services/editor/tsconfig.json` is clean)
 
-- [ ] **Step 2: Replace the one failing test**
+- [x] **Step 2: Replace the one failing test**
 
 The editor no longer checks a page before saving; the content service does, and the editor shows what it returns. In `services/editor/src/inplace/InPlaceEditor.test.tsx` delete the whole test `it('shows validation problems instead of saving', ...)` (it expects `missing "description"`, a rule that no longer exists). Then change the next test so it uses the real new problem:
 
@@ -168,7 +172,7 @@ The editor no longer checks a page before saving; the content service does, and 
 Run: `npx vitest run --project editor src/inplace/InPlaceEditor.test.tsx`
 Expected: PASS, no failed test.
 
-- [ ] **Step 3: A new page must not get an empty `resource` line**
+- [x] **Step 3: A new page must not get an empty `resource` line**
 
 `resource` is optional now. Today the New page dialog writes `resource: ""` when the field is empty. Add this test inside `describe('NewPageDialog', ...)` in `services/editor/src/components/dialogs.test.tsx` (it uses the helpers `mount`, `type`, `byLabel`, `button`, `click` and `tick` that the file already defines):
 
@@ -197,12 +201,12 @@ Then in `services/editor/src/components/NewPageDialog.tsx` change the line that 
 
 `applyFields` skips a field whose value is `undefined`. Run the test again: expected PASS.
 
-- [ ] **Step 4: Run every editor test**
+- [x] **Step 4: Run every editor test**
 
 Run: `npx vitest run --project editor`
 Expected: all files pass, 0 failed.
 
-- [ ] **Step 5: Commit** (only after Ray allows commits)
+- [x] **Step 5: Commit** (only after Ray allows commits)
 
 ```bash
 git add services/editor
@@ -225,7 +229,7 @@ git commit -m "refactor(editor): remove the generated index block and the local 
 **Interfaces:**
 - Consumes: `readDocs` and `buildSearchIndex` from `@platform/content/node`; `SavedResult` from Task 2.
 
-- [ ] **Step 1: The build script stops copying manifests**
+- [x] **Step 1: The build script stops copying manifests**
 
 In `site/scripts/build-platform-artifacts.test.ts` rename the test to `'copies components and versions and builds a search index per version into static/platform'`, delete the two lines that write `manifest.json` files and the line that reads `manifest-current.json`, remove `okf_version: "0.2"\n` from the sample `index.md` text, and set the expected list to:
 
@@ -257,11 +261,11 @@ and replace the loop body with:
 
 Delete the `exists` helper (it has no other use). Run the test again: expected PASS.
 
-- [ ] **Step 2: No page is "generated" any more**
+- [x] **Step 2: No page is "generated" any more**
 
 In `site/src/platform/inplace/pagePath.test.ts` delete the two expectations for `@site/docs/log.md` and `@site/docs/code-maps/...`. In `site/src/platform/inplace/pagePath.ts` delete the comment `/** Generated files: ... */`, the constant `GENERATED`, and the condition that returns `null` for a path matching it. Run: `npx vitest run --project site src/platform/inplace/pagePath.test.ts` — expected PASS.
 
-- [ ] **Step 3: Comments publishing and the docs plugin stop naming `AGENTS.md`**
+- [x] **Step 3: Comments publishing and the docs plugin stop naming `AGENTS.md`**
 
 `site/plugins/platform-comments/publish.mjs` line 10 becomes:
 
@@ -278,13 +282,13 @@ In `publish.test.ts` delete the lines that write `docs/AGENTS.md` and `docs/mani
 
 In `site/package.json` delete the line `"@platform/okf-core": "*",`.
 
-- [ ] **Step 4: The dev server test expects only the page to be written**
+- [x] **Step 4: The dev server test expects only the page to be written**
 
 In `site/plugins/platform-inplace-edit/devContentMiddleware.test.ts` (around lines 84-101) rename the test to `'writes the page and creates no commit'`, delete the expectations on `res2.regenerated`, `manifest.json` and `log.md`, and assert instead that the page file on disk contains the new text and that `git status --porcelain` contains the page path (use the same page path the test already edits).
 
 Run: `npx vitest run --project site` — expected: all pass.
 
-- [ ] **Step 5: Browser tests**
+- [x] **Step 5: Browser tests**
 
 Make these changes, then run them in Step 6.
 
@@ -296,12 +300,12 @@ Make these changes, then run them in Step 6.
 - `site/e2e/page-actions.spec.ts`: rename the first test to `'New page in this folder: path prefilled, one commit with the page'`; delete the `manifest.json` and `log.md` expectations (lines 23-24) and any expectation about an index bullet; keep the expectation that the new page file exists on main.
 - `site/e2e-dev/dev-mode.spec.ts`: delete the `log.md` expectation at line 94; assert the page file on disk contains the new text.
 
-- [ ] **Step 6: Run the browser tests** (after Tasks 4 and 5, because the site must build)
+- [x] **Step 6: Run the browser tests** (after Tasks 4 and 5, because the site must build)
 
 Run inside `site/`: `npx playwright test` then `npx playwright test -c playwright.dev.config.ts`
 Expected: every spec passes. One retry per test is normal for the 3D viewer specs.
 
-- [ ] **Step 7: Commit** (only after Ray allows commits)
+- [x] **Step 7: Commit** (only after Ray allows commits)
 
 ```bash
 git add site
@@ -318,14 +322,14 @@ git commit -m "refactor(site): build, plugins and browser tests without the old 
 - Rename and modify: `.github/workflows/okf-validate.yml` → `.github/workflows/validate.yml`; modify `.github/workflows/deploy-pages.yml`
 - Modify: `package-lock.json` (by `npm install`)
 
-- [ ] **Step 1: Delete the folders and the script**
+- [x] **Step 1: Delete the folders and the script**
 
 ```bash
 git rm -r -q packages/okf-core scripts/okf.mjs .agents/skills/docs-platform
 git mv .github/workflows/okf-validate.yml .github/workflows/validate.yml
 ```
 
-- [ ] **Step 2: `package.json`**
+- [x] **Step 2: `package.json`**
 
 Delete the scripts `okf:generate` and `okf:check`, delete `"@platform/okf-core": "*",` from `devDependencies`, and set:
 
@@ -333,7 +337,7 @@ Delete the scripts `okf:generate` and `okf:check`, delete `"@platform/okf-core":
     "typecheck": "tsc -b packages/contracts packages/viewers services/auth services/content services/editor services/comments && tsc -p site/tsconfig.json",
 ```
 
-- [ ] **Step 3: `eslint.config.js`**
+- [x] **Step 3: `eslint.config.js`**
 
 - `platformPackages` becomes `['contracts', 'viewers', 'auth', 'content']`.
 - Delete the element `{ type: 'okf-core', pattern: 'packages/okf-core/**' }`.
@@ -343,7 +347,7 @@ Delete the scripts `okf:generate` and `okf:check`, delete `"@platform/okf-core":
 
 Then check the lint fixtures still prove the rules: `npx vitest run --project scripts`. If a fixture under `scripts/lint-fixtures/` imports `@platform/okf-core` as its "bad" or "good" example, change that import to `@platform/content` (bad for `auth`) or `@platform/contracts` (good), keeping the meaning of the fixture.
 
-- [ ] **Step 4: Small files**
+- [x] **Step 4: Small files**
 
 - `vitest.workspace.ts`: delete the line `'.agents/skills/docs-platform/vitest.config.ts',`.
 - `.gitattributes`: replace the first comment block with:
@@ -355,7 +359,7 @@ Then check the lint fixtures still prove the rules: `npx vitest run --project sc
 
 - `platform.config.js`: line 3 `// scripts/okf.mjs and CI.` becomes `// and CI.`; in the `codeRepos` comment remove the sentences about the validator rule `undeclared-repo` and about the generator writing one code map per entry, and keep the sentence that `publishVersion` resolves one pin per entry.
 
-- [ ] **Step 5: CI workflows**
+- [x] **Step 5: CI workflows**
 
 In both workflow files change the build line to:
 
@@ -365,7 +369,7 @@ In both workflow files change the build line to:
 
 and delete the step named `OKF validate (Latest + frozen versions, stale check)` in `validate.yml` and the step named `OKF validate` in `deploy-pages.yml`. Keep `name: Validate docs and platform`.
 
-- [ ] **Step 6: `README.md`**
+- [x] **Step 6: `README.md`**
 
 - First line of the description: `Docusaurus site + in-place page editing + comments + 3D viewers, organised as a contracts-first monorepo.`
 - "Use it for a new project", step 2: `Replace site/docs/ with your pages.` Step 3: remove `-w @platform/okf-core` from the build line, delete the line `npm run okf:generate`, and delete the paragraph that starts with `The packages export from the git-ignored dist/ folder` up to `undeclared-repo`; replace it with `The packages export from the git-ignored dist/ folder, so they must be built before the site.`
@@ -374,7 +378,7 @@ and delete the step named `OKF validate (Latest + frozen versions, stale check)`
 - Architecture: delete the sentence about `index.md`, `manifest.json` and the code map, and delete the links `OKF Core` and `Agent skill` from the Components list.
 - Roadmap: delete `and the push-triggered documentation updater` only if Task 5 removes that roadmap item; otherwise keep.
 
-- [ ] **Step 7: Refresh the lock file and verify**
+- [x] **Step 7: Refresh the lock file and verify**
 
 ```bash
 npm install --no-audit --no-fund
@@ -386,7 +390,7 @@ npm run lint
 
 Expected: the lock file loses the `packages/okf-core` and `node_modules/@platform/okf-core` entries (other changes should be only `"peer": true` flags; if versions of other packages change, run `git checkout -- package-lock.json` and use `npm install --package-lock-only` instead). Typecheck and lint end with no error.
 
-- [ ] **Step 8: Commit** (only after Ray allows commits)
+- [x] **Step 8: Commit** (only after Ray allows commits)
 
 ```bash
 git add -A package.json package-lock.json eslint.config.js vitest.workspace.ts .gitattributes platform.config.js README.md .github packages scripts .agents
@@ -405,7 +409,7 @@ git commit -m "chore: delete packages/okf-core, its commands, lint rules, CI ste
 - Modify: the pages under `site/docs/platform/` that describe OKF behaviour (list from Step 3)
 - Modify: `examples/unity-project/README.md` if it mentions the index files
 
-- [ ] **Step 1: Delete the generated and OKF-only files**
+- [x] **Step 1: Delete the generated and OKF-only files**
 
 ```bash
 git rm -r -q site/docs/manifest.json site/docs/log.md site/docs/AGENTS.md site/docs/code-maps site/docs/platform/okf-core.md site/docs/platform/agent-skill.md
@@ -413,7 +417,7 @@ git rm -r -q site/versioned_docs/version-1.0.0/manifest.json site/versioned_docs
 git ls-files "examples/unity-project/**/index.md" examples/unity-project/index.md | xargs git rm -q
 ```
 
-- [ ] **Step 2: Strip the generated blocks and the version key**
+- [x] **Step 2: Strip the generated blocks and the version key**
 
 Save this as a script in a temporary folder outside the repository and run it with the repository root as the argument:
 
@@ -434,7 +438,7 @@ for p in glob.glob('site/docs/**/index.md', recursive=True) + glob.glob('site/ve
 
 Check: `grep -rn "okf" site/docs/**/index.md site/versioned_docs` must print only lines of hand-written text (handled in Step 3), no marker and no `okf_version`.
 
-- [ ] **Step 3: Rewrite the text that describes the old behaviour**
+- [x] **Step 3: Rewrite the text that describes the old behaviour**
 
 List the remaining mentions:
 
@@ -461,7 +465,7 @@ For each hit, apply the rule that fits. The page must describe the project as it
 
 Run the grep again. Expected remaining hits: none in `site/docs`, `site/versioned_docs`, `examples` and `README.md`, except `regenerat` or "manifest" used for the unrelated components manifest (`components.json`).
 
-- [ ] **Step 4: Check that no page links to a deleted page**
+- [x] **Step 4: Check that no page links to a deleted page**
 
 ```bash
 npm run site:build
@@ -469,7 +473,7 @@ npm run site:build
 
 Expected: the build ends with `[SUCCESS]`. Docusaurus stops on a broken link if `onBrokenLinks` is `throw` in `site/docusaurus.config.js`; if it only warns, read the warnings and fix every broken link they name.
 
-- [ ] **Step 5: Commit** (only after Ray allows commits)
+- [x] **Step 5: Commit** (only after Ray allows commits)
 
 ```bash
 git add site/docs site/versioned_docs examples
@@ -482,7 +486,7 @@ git commit -m "docs: remove generated OKF files and text about the old OKF layer
 
 **Files:** none new.
 
-- [ ] **Step 1: Nothing may still use the old layer**
+- [x] **Step 1: Nothing may still use the old layer**
 
 ```bash
 grep -rniE "okf" --include=*.ts --include=*.tsx --include=*.js --include=*.mjs --include=*.json --include=*.yml --include=*.pcss --include=*.css --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=build --exclude-dir=.docusaurus --exclude-dir=.claude --exclude-dir=.ignored --exclude-dir=.examples --exclude=package-lock.json . 
@@ -491,7 +495,7 @@ grep -rliE "okf" site/docs site/versioned_docs examples README.md platform.confi
 
 Expected: the first command prints nothing. The second prints nothing. Allowed leftovers elsewhere: `docs/design/*` and `docs/research/*` (history), and the frozen test pages under `services/editor/src/richtext/plate/markdown/__fixtures__/pages/` (test data; their text is not read by people; `platform__okf-core.md` stays because the round-trip test uses it for the padded inline code case).
 
-- [ ] **Step 2: The full set of gates**
+- [x] **Step 2: The full set of gates**
 
 ```bash
 npm run build -w @platform/contracts -w @platform/viewers -w @platform/auth -w @platform/content
@@ -504,10 +508,10 @@ cd site && npx playwright test && npx playwright test -c playwright.dev.config.t
 
 Expected: every command ends without error; `npm test` reports 0 failed; all Playwright specs pass.
 
-- [ ] **Step 3: Try it by hand on the dev server**
+- [x] **Step 3: Try it by hand on the dev server**
 
 Run `npm run site:start`, open a page, click Edit, sign in with a display name, change a sentence, save. Expected: `git status` shows exactly one changed file, the page. Then open a folder page (for example Systems), edit its introduction and save: one changed file, `site/docs/systems/index.md`. Undo both edits with `git checkout -- site/docs`.
 
-- [ ] **Step 4: Report to Ray**
+- [x] **Step 4: Report to Ray**
 
 Say what was removed, what was kept (code-link fields, link pinning, folder introductions), the test numbers, and the two known effects: folder pages no longer list their pages (the sidebar still does), and agents have no map of the docs until phase 2 adds the new OKF Core. Ask whether to commit (if not yet allowed) and whether to open a pull request. Do not push without a clear yes.
