@@ -25,10 +25,10 @@ function platformThemePlugin() {
 // The search window (Orama) has variables of its own. Each one points at a theme variable, so the window
 // follows the theme in light and dark mode, and no color or font is written here.
 const SEARCH_COLORS = {
-  '--background-color-primary': 'var(--theme-surface)',
-  '--background-color-secondary': 'var(--theme-surface)',
-  '--background-color-tertiary': 'color-mix(in srgb, var(--theme-text) 8%, var(--theme-surface))',
-  '--background-color-fourth': 'color-mix(in srgb, var(--theme-text) 12%, var(--theme-surface))',
+  '--background-color-primary': 'var(--theme-bg)',
+  '--background-color-secondary': 'var(--theme-bg)',
+  '--background-color-tertiary': 'color-mix(in srgb, var(--theme-text) 8%, var(--theme-bg))',
+  '--background-color-fourth': 'color-mix(in srgb, var(--theme-text) 12%, var(--theme-bg))',
   '--background-color-accent': 'var(--theme-primary)',
   '--background-color-reverse': 'var(--theme-text)',
   '--backdrop-background-color-primary': 'color-mix(in srgb, var(--theme-footer) 60%, transparent)',
@@ -49,8 +49,8 @@ const SEARCH_COLORS = {
   '--icon-color-reverse': 'var(--theme-bg)',
   '--button-background-color-primary': 'var(--theme-primary)',
   '--button-text-color-primary': 'var(--theme-on-primary)',
-  '--button-background-color-secondary': 'var(--theme-surface)',
-  '--button-background-color-secondary-hover': 'color-mix(in srgb, var(--theme-text) 8%, var(--theme-surface))',
+  '--button-background-color-secondary': 'var(--theme-bg)',
+  '--button-background-color-secondary-hover': 'color-mix(in srgb, var(--theme-text) 8%, var(--theme-bg))',
   '--button-text-color-secondary': 'var(--theme-text)',
   '--button-border-color-secondary': 'color-mix(in srgb, var(--theme-text) 18%, transparent)',
   '--shadow-color-primary': 'color-mix(in srgb, var(--theme-footer) 40%, transparent)',
