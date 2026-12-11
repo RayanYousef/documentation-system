@@ -18,7 +18,7 @@ Body text.
 describe('yamlDoc', () => {
   it('reads fields with real scalar types', () => {
     const f = readFields(splitDocument(doc).head);
-    expect(f).toEqual({ title: 'Inventory', description: 'Explains how items are stored.', type: 'system', tags: ['inventory', 'items'], resource: 'https://github.com/o/r/blob/main/x', sidebar_position: 2 });
+    expect(f).toEqual({ title: 'Inventory', description: 'Explains how items are stored.', type: 'system', tags: ['inventory', 'items'], resource: 'https://github.com/o/r/blob/main/x', sidebar_position: 2, version: '', status: '', owner: '' });
   });
   it('rewrites only the changed keys and keeps numbers unquoted', () => {
     const out = applyFields(doc, { title: 'Inventory v2', sidebar_position: 3 });
@@ -43,6 +43,27 @@ describe('yamlDoc', () => {
   it('writes tags as a list', () => {
     const out = applyFields(doc, { tags: ['a', 'b'] });
     expect(readFields(splitDocument(out).head).tags).toEqual(['a', 'b']);
+  });
+});
+
+describe('yamlDoc feature fields (version, status, owner)', () => {
+  const feature = '---\ntitle: Crafting\ntype: feature\nversion: "1.2.0"\nstatus: stable\nowner: Crafting team\n---\n\nBody.\n';
+  it('reads them', () => {
+    expect(readFields(splitDocument(feature).head)).toMatchObject({ version: '1.2.0', status: 'stable', owner: 'Crafting team' });
+  });
+  it('writes a version in double quotes, as OKF Core asks', () => {
+    expect(applyFields(feature, { version: '1.3.0' })).toContain('version: "1.3.0"\n');
+    expect(applyFields('---\ntitle: T\n---\n', { version: '0.1.0' })).toContain('version: "0.1.0"\n');
+  });
+  it('removes a field that is cleared', () => {
+    const out = applyFields(feature, { status: '', owner: '' });
+    expect(out).not.toContain('status');
+    expect(out).not.toContain('owner');
+    expect(out).toContain('version: "1.2.0"');
+  });
+  it('does not add empty fields to a page that has none', () => {
+    const page = '---\ntitle: T\n---\n\nBody.\n';
+    expect(applyFields(page, { ...readFields(splitDocument(page).head), title: 'U' })).toBe('---\ntitle: U\n---\n\nBody.\n');
   });
 });
 

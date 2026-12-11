@@ -5,6 +5,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import type { ReactElement } from 'react';
 import type { AuthProvider } from '@platform/contracts';
 import { NewPageDialog } from './NewPageDialog.js';
+import { FrontmatterForm } from './FrontmatterForm.js';
 import { PublishDialog } from './PublishDialog.js';
 import { SignInDialog } from '../inplace/SignInDialog.js';
 import { Modal } from './Modal.js';
@@ -59,7 +60,7 @@ describe('NewPageDialog', () => {
     expect(text).toContain('title: New');
     expect(text).not.toContain('resource');
   });
-  it('offers Blank (the default) or Feature page; Feature page starts with three tabs', async () => {
+  it('offers Blank (the default) or Feature page; a feature page is a draft at 0.1.0 with five tabs and a latest change', async () => {
     const onCreate = vi.fn(async () => {});
     const host = await mount(<NewPageDialog typesInUse={['guide']} defaultResource="" onCreate={onCreate} onClose={() => {}} />);
     const radios = [...host.querySelectorAll<HTMLInputElement>('fieldset input[type="radio"]')];
@@ -72,9 +73,20 @@ describe('NewPageDialog', () => {
     await click(button(host, 'Create'));
     await tick();
     const text = (onCreate.mock.calls[0] as unknown as [string, string])[1];
-    expect(text).toMatch(/^---\n[\s\S]*title: Crafting[\s\S]*---\n\n# Crafting\n\n<Tabs>\n {2}<TabItem value="how-to-use" label="How to use" default>/);
-    expect(text).toContain('<TabItem value="api" label="API">');
-    expect(text).toContain('<TabItem value="misc" label="Misc">');
+    expect(text.startsWith('---\ntitle: Crafting\ndescription: How crafting works.\ntype: feature\nversion: "0.1.0"\nstatus: draft\n---\n\n<Tabs>\n  <TabItem value="overview" label="Overview" default>')).toBe(true);
+    for (const label of ['How to use', 'Technical', 'Testing', 'History']) expect(text).toContain(`label="${label}">`);
+    expect(text.endsWith('</Tabs>\n\n# Latest change\n\n0.1.0 - First version.\n')).toBe(true);
+  });
+  it('shows version, status and owner in page settings for a feature, and not for a guide', async () => {
+    const fields = { title: 'Crafting', description: 'How crafting works.', type: 'feature', tags: [], resource: '', sidebar_position: null, version: '0.1.0', status: 'draft', owner: '' };
+    const onChange = vi.fn();
+    const host = await mount(<FrontmatterForm fields={fields} typesInUse={['feature']} onChange={onChange} />);
+    expect(byLabel(host, 'version').value).toBe('0.1.0');
+    expect(host.querySelector<HTMLSelectElement>('[aria-label="status"]')!.value).toBe('draft');
+    await type(byLabel(host, 'owner'), 'Crafting team');
+    expect(onChange).toHaveBeenLastCalledWith({ ...fields, owner: 'Crafting team' });
+    const guide = await mount(<FrontmatterForm fields={{ ...fields, type: 'guide', version: '', status: '' }} typesInUse={['guide']} onChange={() => {}} />);
+    expect(guide.querySelector('[aria-label="version"]')).toBeNull();
   });
   it('labels the dialog by its heading', async () => {
     const host = await mount(<NewPageDialog typesInUse={[]} defaultResource="" onCreate={async () => {}} onClose={() => {}} />);

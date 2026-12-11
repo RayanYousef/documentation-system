@@ -66,6 +66,31 @@ Each phase gets its own plan when it starts. Phases 2 and 3 need a short design 
 4. Folder pages (`index.md`) keep their hand-written introduction. Only the generated list is removed.
 5. The work is on the branch `chore/remove-old-okf`. Nothing is pushed or merged until Ray says so.
 
+## Status on 2026-12-11 (branch `feat/phase-1-tidy`)
+
+| Phase | State | What exists |
+|---|---|---|
+| 1. Clean up | Done | Old OKF removed. `auth.provider` and `content.backend` choose the sign-in and the storage (`site/src/platform/backends.ts`). No module cache in the site's backend code. Comments work without the editor. `docs/extension-map.md` lists every seam. |
+| 2. Feature pages | Done, first version | OKF Core on `site/docs`: an `overview.md` per folder, generated `index.md` lists and `manifest.json` (not in git; written before every build). A header card on `type: feature` pages. The open tab is kept in the address (`?tab=`), and a link to a heading in a closed tab opens it. A "Feature page" template (Overview, How to use, Technical, Testing, History; draft, 0.1.0). Version, status and owner in Page settings. A release lists the version of each feature and of the app (`docs/versions/<v>.json`, `features`). |
+| 3. Local server | Done, first version | `services/server`: a plugin kernel loaded from config rows; email and password sign-in; Google sign-in (needs Ray's client ID); private reading; saving to a local folder with or without a commit, or to GitHub with a robot token; a site rebuild after each save. A Dockerfile and `docker/server.config.json`. |
+| 4. Real trial | Started | The server runs this repository's docs (`npm run server -- start --config services/server/server.config.json`), and the Docker image builds and runs. A real team project and the test server are not done. |
+
+### Choices made in phases 2 and 3
+
+1. Generated `index.md` files are not kept in git. Saves from the browser change titles and descriptions, and a browser cannot run the generator, so a committed list would go out of date. The site writes the lists before every build (`site/scripts/okf-maps.mjs`, which leaves out a broken page and prints it), and CI runs the strict check (`npm run okf`).
+2. A folder's page on the site is its generated list. The folder's text lives in `overview.md`, which is edited like any page but cannot be renamed or deleted.
+3. Frozen version 1.0.0 keeps its hand-written folder pages; the generator leaves any version that has one alone.
+4. The feature card replaces the plain title of a feature page. Its name is the page's `h1` unless the page body starts with its own `h1`.
+5. Tabs without a `groupId` share the address key `tab`; tabs with a `groupId` use it as the key (Docusaurus behaviour).
+6. The generator copy in `scripts/okf-generate.cjs` differs from the skill in one place: a block-list item that is a map (the `sources` entries) is ignored instead of refused. The same change belongs in the `ray-okf-core` skill.
+
+### Still open
+
+- Google sign-in needs a client ID from the Google Cloud console (Ray).
+- A new page in a new folder has no `overview.md`; the build still works, but `npm run okf` fails until someone adds one. The New page dialog could offer to create it.
+- `PageSettingsPanel.tsx` keeps a module-level cache of the page types in use.
+- The server uses `spawn` with `shell: true` on Windows to run npm, which Node 24 warns about (DEP0190).
+
 ## Problems found that later phases must fix
 
 - `site/src/platform/createContentBackend.ts` always builds the GitHub backend, keeps a module-level cache (`let cached`), and has a `catch` that drops the error.

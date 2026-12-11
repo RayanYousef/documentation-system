@@ -3,7 +3,11 @@
 // save (or while this tab has a save the deployed site does not show yet) the saved version is shown.
 // Nothing here imports the editor: it arrives through the lazy "inplace-editor" chunk.
 import React, { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
+import clsx from 'clsx';
 import Content from '@theme-original/DocItem/Content';
+import MDXContent from '@theme/MDXContent';
+import { ThemeClassNames } from '@docusaurus/theme-common';
+import { useDoc } from '@docusaurus/plugin-content-docs/client';
 import type ContentType from '@theme/DocItem/Content';
 import type { WrapperProps } from '@docusaurus/types';
 import useIsBrowser from '@docusaurus/useIsBrowser';
@@ -12,6 +16,8 @@ import { EditButton } from '@site/src/components/InPlaceEdit/EditButton';
 import { onEditRequest, setFlashNotice, takeFlashNotice } from '@site/src/components/InPlaceEdit/editRequest';
 import { useEditablePage } from '@site/src/components/InPlaceEdit/useEditablePage';
 import { useCommentsEnabled } from '@site/src/components/Comments/useCommentsEnabled';
+import { FeatureHeader } from '@site/src/components/FeatureHeader';
+import { featureHeaderOf } from '@site/src/components/FeatureHeader/featureHeader';
 
 type Props = WrapperProps<typeof ContentType>;
 
@@ -48,6 +54,17 @@ export default function ContentWrapper(props: Props) {
   // A notice from an editor exit that navigated here (delete -> folder page, rename -> new address).
   useEffect(() => { const m = takeFlashNotice(); if (m) setNotice(m); }, []);
   const contentType = contentTypeOf(props.children);
+  // A feature page shows its header card (name, version, status, owner) in place of the plain title.
+  const { metadata, frontMatter, contentTitle } = useDoc();
+  const feature = featureHeaderOf(frontMatter as Record<string, unknown>, metadata.title);
+  const doc = feature
+    ? (
+      <div className={clsx(ThemeClassNames.docs.docMarkdown, 'markdown')}>
+        <FeatureHeader info={feature} withTitle={!contentTitle} />
+        <MDXContent>{props.children}</MDXContent>
+      </div>
+    )
+    : <Content {...props} />;
 
   const startEdit = useCallback(() => { setNotice(null); setView({ kind: 'edit' }); }, []);
   useEffect(() => (page ? onEditRequest(startEdit) : undefined), [page, startEdit]);
@@ -64,7 +81,7 @@ export default function ContentWrapper(props: Props) {
 
   const backToRead = useCallback(() => setView({ kind: 'read' }), []);
 
-  if (!isBrowser || !page) return <Content {...props} />;
+  if (!isBrowser || !page) return doc;
 
   // Not while editing: the highlights go away with the layer and come back after the save.
   // Keyed by page: moving to another doc starts with that page's comments only (no card or panel carried over).
@@ -76,7 +93,7 @@ export default function ContentWrapper(props: Props) {
 
   if (view.kind === 'edit') {
     return (
-      <Suspense fallback={<><p className="margin-bottom--sm" role="status"><em>Loading editor...</em></p><Content {...props} /></>}>
+      <Suspense fallback={<><p className="margin-bottom--sm" role="status"><em>Loading editor...</em></p>{doc}</>}>
         <InPlaceEditorMount page={page} onExit={(r) => {
           setNotice(r.notice ?? null);
           setFlashNotice(r.notice ?? null);
@@ -92,7 +109,7 @@ export default function ContentWrapper(props: Props) {
       <>
         {noticeEl}
         <EditButton onEdit={startEdit} onPrefetch={() => void loadEditor()} before={comments} />
-        <Suspense fallback={<Content {...props} />}>
+        <Suspense fallback={doc}>
           <SavedPreviewMount page={page} saved={view.saved} onGone={backToRead} />
         </Suspense>
       </>
@@ -103,7 +120,7 @@ export default function ContentWrapper(props: Props) {
     <>
       {noticeEl}
       <EditButton onEdit={startEdit} onPrefetch={() => void loadEditor()} before={comments} />
-      <Content {...props} />
+      {doc}
     </>
   );
 }

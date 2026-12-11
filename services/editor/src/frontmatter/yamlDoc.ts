@@ -1,6 +1,17 @@
-import { parseDocument, isSeq, Document } from 'yaml';
+import { parseDocument, isSeq, Document, Scalar } from 'yaml';
 
-export interface FrontmatterFields { title: string; description: string; type: string; tags: string[]; resource: string; sidebar_position: number | null }
+export interface FrontmatterFields {
+  title: string; description: string; type: string; tags: string[]; resource: string; sidebar_position: number | null;
+  /** OKF Core: the feature's version, three numbers ("1.2.0"); written in double quotes. Empty: no version. */
+  version: string;
+  /** OKF Core: draft, stable or deprecated. Empty: not set. */
+  status: string;
+  /** Who looks after the feature (a person or a team). Empty: not set. */
+  owner: string;
+}
+
+/** Fields that are left out of the file when empty, instead of being written as an empty value. */
+const OMIT_WHEN_EMPTY: ReadonlySet<string> = new Set(['version', 'status', 'owner']);
 
 const FENCE = /^\uFEFF?---\r?\n([\s\S]*?)\r?\n---\r?\n?/;
 
@@ -21,6 +32,7 @@ export function readFields(head: string): FrontmatterFields {
     title: str(get('title')), description: str(get('description')), type: str(get('type')),
     tags: Array.isArray(tags) ? tags.map(str) : [], resource: str(get('resource')),
     sidebar_position: typeof pos === 'number' ? pos : pos === undefined || pos === null || pos === '' ? null : Number(pos),
+    version: str(get('version')), status: str(get('status')), owner: str(get('owner')),
   };
 }
 
@@ -38,7 +50,13 @@ export function applyFields(text: string, fields: Partial<FrontmatterFields>): s
   if (hasFrontmatter && changed.length === 0) return text;
   const doc: Document = hasFrontmatter ? parseDocument(head) : new Document({});
   for (const [k, v] of changed) {
-    if (v === null || (Array.isArray(v) && v.length === 0 && k === 'tags' && !doc.has(k))) { if (doc.has(k)) doc.delete(k); continue; }
+    if (v === null || (Array.isArray(v) && v.length === 0 && k === 'tags' && !doc.has(k)) || (v === '' && OMIT_WHEN_EMPTY.has(k))) { if (doc.has(k)) doc.delete(k); continue; }
+    if (k === 'version') {
+      const node = new Scalar(String(v));
+      node.type = 'QUOTE_DOUBLE';
+      doc.set(k, node);
+      continue;
+    }
     if (Array.isArray(v)) {
       // Keep the list style the author used: `tags: [a, b]` stays a flow list instead of becoming a block list.
       const prev = doc.get(k, true);

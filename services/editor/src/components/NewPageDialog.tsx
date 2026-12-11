@@ -15,7 +15,7 @@ export function NewPageDialog({ typesInUse, defaultResource, defaultPath = '', t
   const create = async () => {
     setBusy(true); setError('');
     try {
-      const text = applyFields(template.body(title), { title, description, type, tags: [], resource: resource.trim() || undefined });
+      const text = applyFields(template.body(title), { title, description, ...template.fields, type, tags: [], resource: resource.trim() || undefined });
       await onCreate(path.trim(), text);
     } catch (e) { setError((e as Error).message); }
     finally { setBusy(false); }
@@ -27,7 +27,7 @@ export function NewPageDialog({ typesInUse, defaultResource, defaultPath = '', t
           <legend>Template</legend>
           {templates.map((t) => (
             <label key={t.id} className="ped-check" title={t.hint}>
-              <input type="radio" name="new-page-template" value={t.id} checked={template.id === t.id} disabled={busy} onChange={() => setTemplate(t)} /> {t.label}
+              <input type="radio" name="new-page-template" value={t.id} checked={template.id === t.id} disabled={busy} onChange={() => { setTemplate(t); if (t.fields?.type) setType(t.fields.type); }} /> {t.label}
             </label>
           ))}
         </fieldset>

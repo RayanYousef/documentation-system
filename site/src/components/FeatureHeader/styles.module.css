@@ -1,0 +1,54 @@
+.card {
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-left: 4px solid var(--ifm-color-primary);
+  border-radius: var(--ifm-card-border-radius, 8px);
+  background: var(--ifm-color-emphasis-100);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.title {
+  margin: 0 0 0.5rem;
+  font-size: 2rem;
+  font-weight: var(--ifm-heading-font-weight);
+  line-height: 1.2;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  margin: 0 0 0.5rem;
+}
+
+.facts div {
+  display: flex;
+  gap: 0.4rem;
+  align-items: baseline;
+}
+
+.facts dt {
+  font-weight: 600;
+  color: var(--ifm-color-emphasis-700);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.status {
+  display: inline-block;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  background: var(--ifm-color-emphasis-200);
+}
+
+.draft { background: var(--ifm-color-warning-contrast-background); color: var(--ifm-color-warning-contrast-foreground); }
+.stable { background: var(--ifm-color-success-contrast-background); color: var(--ifm-color-success-contrast-foreground); }
+.deprecated { background: var(--ifm-color-danger-contrast-background); color: var(--ifm-color-danger-contrast-foreground); }
+
+.description {
+  margin: 0;
+  color: var(--ifm-color-emphasis-800);
+}

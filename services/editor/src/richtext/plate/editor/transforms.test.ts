@@ -198,12 +198,12 @@ describe('insert transforms', () => {
 });
 
 describe('page templates', () => {
-  it('the Feature page body opens in the visual editor with three tabs and writes back unchanged', () => {
+  it('the Feature page body opens in the visual editor with five tabs and writes back unchanged', () => {
     const body = FEATURE_PAGE.body('Crafting');
     const editor = setup(body);
     const tabs = el(editor.children.find((c) => el(c).type === DOCS_KEYS.tabs));
-    expect(tabs.children.map((c) => el(c).label)).toEqual(['How to use', 'API', 'Misc']);
-    expect(tabs.children.map((c) => el(c).value)).toEqual(['how-to-use', 'api', 'misc']);
+    expect(tabs.children.map((c) => el(c).label)).toEqual(['Overview', 'How to use', 'Technical', 'Testing', 'History']);
+    expect(tabs.children.map((c) => el(c).value)).toEqual(['overview', 'how-to-use', 'technical', 'testing', 'history']);
     expect(el(tabs.children[0]).default).toBe(true);
     expect(out(editor)).toBe(body.replace(/^\n/, ''));
   });
