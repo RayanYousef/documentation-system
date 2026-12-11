@@ -18,3 +18,4 @@
 *.otf binary
 *.pdf binary
 *.zip binary
+*.cmd text eol=crlf
