@@ -81,7 +81,11 @@ export default function ContentWrapper(props: Props) {
 
   const backToRead = useCallback(() => setView({ kind: 'read' }), []);
 
-  if (!isBrowser || !page) return doc;
+  const noticeEl = notice && <div className="alert alert--info margin-bottom--md" role="status">{notice}</div>;
+  if (!isBrowser) return doc;
+  // Not editable (a generated folder list, a frozen version): still shows a notice from an editor exit that
+  // navigated here, such as "Deleted <page>" on the folder's list.
+  if (!page) return <>{noticeEl}{doc}</>;
 
   // Not while editing: the highlights go away with the layer and come back after the save.
   // Keyed by page: moving to another doc starts with that page's comments only (no card or panel carried over).
@@ -103,7 +107,6 @@ export default function ContentWrapper(props: Props) {
     );
   }
 
-  const noticeEl = notice && <div className="alert alert--info margin-bottom--md" role="status">{notice}</div>;
   if (view.kind === 'saved') {
     return (
       <>

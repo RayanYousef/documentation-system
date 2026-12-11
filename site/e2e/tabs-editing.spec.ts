@@ -113,7 +113,7 @@ test('tab labels look like an H3 heading in the editor', async ({ page, gh: _gh 
   await expect(tabItems(tabs).first()).toHaveCSS('font-size', sizes);
 });
 
-test('New page offers Blank or Feature page; a Feature page starts with a title and tabs How to use, API and Misc', async ({ page, gh }) => {
+test('New page offers Blank or Feature page; a Feature page is a draft feature at 0.1.0 with five tabs', async ({ page, gh }) => {
   await openEditor(page, 'systems/inventory');
   await button(page, 'Page actions').click();
   await page.getByRole('menuitem', { name: 'New page in this folder...' }).click();
@@ -123,14 +123,17 @@ test('New page offers Blank or Feature page; a Feature page starts with a title 
   await dialog.getByLabel('New page path').fill('systems/crafting.md');
   await dialog.getByLabel('New page title').fill('Crafting');
   await dialog.getByLabel('New page description').fill('How crafting turns items into other items; open it to change recipes.');
-  await dialog.getByLabel('New page type').fill('system');
+  await expect(dialog.getByLabel('New page type')).toHaveValue('feature');
   await button(page, 'Create').click();
   await expect(page.getByTestId('edit-status')).toContainText('Created systems/crafting.md');
   expect(commitMessages(gh)[0]).toBe('Add systems/crafting.md');
   const text = fileOnMain(gh, 'site/docs/systems/crafting.md')!;
   expect(text).toContain('title: Crafting');
-  expect(text).toContain('\n# Crafting\n\n<Tabs>\n');
-  expect(savedOrder(text)).toEqual(['how-to-use:How to use', 'api:API', 'misc:Misc']);
-  expect(text).toContain('<TabItem value="how-to-use" label="How to use" default>');
-  for (const part of ['How to use', 'API', 'Misc']) expect(text).toMatch(new RegExp(`label="${part}"[^>]*>\\n {4}\\S`)); // each tab has a placeholder line
+  expect(text).toContain('type: feature\nversion: "0.1.0"\nstatus: draft\n');
+  expect(text).toContain('\n---\n\n<Tabs>\n');
+  const tabs = ['overview:Overview', 'how-to-use:How to use', 'technical:Technical', 'testing:Testing', 'history:History'];
+  expect(savedOrder(text)).toEqual(tabs);
+  expect(text).toContain('<TabItem value="overview" label="Overview" default>');
+  for (const part of tabs.map((t) => t.split(':')[1])) expect(text).toMatch(new RegExp(`label="${part}"[^>]*>\\n {4}\\S`)); // each tab has a placeholder line
+  expect(text).toContain('\n# Latest change\n\n0.1.0 - First version.\n');
 });
