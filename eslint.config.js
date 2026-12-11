@@ -8,7 +8,7 @@ export default tseslint.config(
   {
     ignores: [
       '**/dist/**', '**/build/**', '**/node_modules/**', '**/.docusaurus/**',
-      'site/static/platform/**', 'scripts/lint-fixtures/**', '.ignored/**', '.examples/**', '.claude/**',
+      'site/static/platform/**', 'scripts/lint-fixtures/**', '.ignored/**', '.examples/**', '.claude/**', '.data/**',
     ],
   },
   js.configs.recommended,
@@ -32,6 +32,8 @@ export default tseslint.config(
         { type: 'contracts', pattern: 'packages/contracts/**' },
         // The plugin kernel of the docs server: generic, knows no plugin.
         { type: 'kernel', pattern: 'packages/kernel/**' },
+        // The design tokens (colors, fonts, sizes): plain data plus the function that writes them as CSS variables.
+        { type: 'theme', pattern: 'packages/theme/**' },
         // The docs server: plugins plus its entry point (src/main.ts, the one place that names them).
         { type: 'server', pattern: 'services/server/**' },
         { type: 'viewers', pattern: 'packages/viewers/**' },
@@ -62,7 +64,8 @@ export default tseslint.config(
         rules: [
           { from: ['contracts'], allow: ['contracts'] },
           { from: ['kernel'], allow: ['kernel'] },
-          { from: ['server'], allow: ['server', 'kernel', 'contracts', 'content'] },
+          { from: ['theme'], allow: ['theme'] },
+          { from: ['server'], allow: ['server', 'kernel', 'theme', 'contracts', 'content'] },
           { from: ['viewers'], allow: ['viewers'] },
           { from: ['auth'], allow: ['auth', 'contracts'] },
           { from: ['content'], allow: ['content', 'contracts'] },
@@ -73,7 +76,7 @@ export default tseslint.config(
           { from: ['site-composition'], allow: ['site', 'site-composition', 'contracts', 'viewers', 'auth', 'content', 'editor', 'comments', 'platform-config'] },
           { from: ['site-scripts'], allow: ['site-scripts', 'contracts', 'content', 'platform-config'] },
           { from: ['site-plugins'], allow: ['site-plugins', 'contracts', 'content', 'platform-config'] },
-          { from: ['site-config'], allow: ['site', 'site-plugins', 'platform-config'] },
+          { from: ['site-config'], allow: ['site', 'site-plugins', 'theme', 'platform-config'] },
           { from: ['root'], allow: ['root', 'platform-config', 'contracts', 'content'] },
         ],
       }],

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
-const overlay: CSSProperties = { position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', pointerEvents: 'none', color: 'var(--ifm-color-emphasis-700, #666)' };
+const overlay: CSSProperties = { position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', pointerEvents: 'none', color: 'var(--ifm-color-emphasis-700)' };
 
 export interface FbxViewerCoreProps { src: string; height?: number }
 
@@ -63,7 +63,7 @@ export function FbxViewerCore({ src, height = 480 }: FbxViewerCoreProps) {
 
   return (
     <div style={{ position: 'relative' }}>
-      <div ref={mountRef} style={{ width: '100%', height: `${height}px`, overflow: 'hidden', borderRadius: 'var(--ifm-global-radius, 6px)', backgroundColor: 'var(--ifm-background-surface-color, #eee)' }} />
+      <div ref={mountRef} style={{ width: '100%', height: `${height}px`, overflow: 'hidden', borderRadius: 'var(--ifm-global-radius)', backgroundColor: 'var(--ifm-background-surface-color)' }} />
       {loading && !error && <div style={overlay}>Loading FBX...</div>}
       {error && <div style={overlay}>Could not load FBX: <code>{src}</code> ({error})</div>}
     </div>

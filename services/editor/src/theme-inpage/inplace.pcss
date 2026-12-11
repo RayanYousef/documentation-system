@@ -86,7 +86,7 @@
   --ed-focus: var(--ifm-link-color);
   --ed-danger: var(--ifm-color-danger);
   --ed-danger-hover: var(--ifm-color-danger-dark);
-  --ed-on-danger: #ffffff;
+  --ed-on-danger: var(--theme-on-danger);
   --ed-danger-soft: var(--ifm-color-danger-contrast-background);
   --ed-ok: var(--ifm-color-success);
   --ed-treasure: var(--ifm-color-warning);
@@ -102,9 +102,10 @@
   --ed-adm-info-bg: var(--ifm-color-info-contrast-background);      --ed-adm-info-line: var(--ifm-color-info-dark);
   --ed-adm-caution-bg: var(--ifm-color-warning-contrast-background); --ed-adm-caution-line: var(--ifm-color-warning-dark);
   --ed-adm-danger-bg: var(--ifm-color-danger-contrast-background);  --ed-adm-danger-line: var(--ifm-color-danger-dark);
-  /* Code token colours: the site's Prism themes (github light, dracula dark). */
-  --ed-code-keyword: #00009f; --ed-code-string: #e3116c; --ed-code-number: #36acaa; --ed-code-comment: #999988;
-  --ed-code-name: #d73a49; --ed-code-type: #00a4db; --ed-code-punct: #393a34;
+  /* Code token colours: from the theme (they follow the site's Prism themes in light and dark mode). */
+  --ed-code-keyword: var(--theme-code-keyword); --ed-code-string: var(--theme-code-string); --ed-code-number: var(--theme-code-number);
+  --ed-code-comment: var(--theme-code-comment); --ed-code-name: var(--theme-code-name); --ed-code-type: var(--theme-code-type);
+  --ed-code-punct: var(--theme-code-punct);
 
   /* shadcn variables the vendored Plate UI files use (no --primary: see @theme above). */
   --background: var(--ed-paper);
@@ -134,11 +135,6 @@
 .ped-ui {
   --ped-editbar-top: var(--ifm-navbar-height);
   --ped-sticky-top: calc(var(--ifm-navbar-height) + var(--ped-editbar-height, 3.25rem) + 0.25rem);
-}
-
-[data-theme='dark'] {
-  --ed-code-keyword: #ff79c6; --ed-code-string: #f1fa8c; --ed-code-number: #bd93f9; --ed-code-comment: #6272a4;
-  --ed-code-name: #50fa7b; --ed-code-type: #8be9fd; --ed-code-punct: #f8f8f2;
 }
 
 /* Scoped Preflight: only the editor chrome and its portals, never the page around it. */
@@ -329,7 +325,7 @@
 .ped-ui .ped-conflict-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
 .ped-ui .ped-loading { color: var(--ed-text-muted); font-style: italic; }
 
-.ped-modal { position: fixed; inset: 0; z-index: calc(var(--ifm-z-index-overlay) + 10); display: flex; align-items: flex-start; justify-content: center; padding: 10vh 1rem 1rem; background: rgb(0 0 0 / 0.45); }
+.ped-modal { position: fixed; inset: 0; z-index: calc(var(--ifm-z-index-overlay) + 10); display: flex; align-items: flex-start; justify-content: center; padding: 10vh 1rem 1rem; background: color-mix(in srgb, black 45%, transparent); }
 .ped-modal > [role='dialog'] {
   width: min(34rem, 100%); max-height: 80vh; overflow: auto; padding: 1.25rem 1.5rem; font-family: var(--ifm-font-family-base); line-height: 1.5;
   background: var(--ifm-background-color); color: var(--ed-text); border: 1px solid var(--ed-line); border-radius: calc(var(--ed-radius) * 1.5); box-shadow: var(--ed-shadow);

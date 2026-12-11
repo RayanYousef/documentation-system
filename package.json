@@ -13,10 +13,10 @@
     "test": "vitest run",
     "lint": "eslint .",
     "okf": "node scripts/okf-generate.cjs site/docs",
-    "typecheck": "tsc -b packages/contracts packages/kernel packages/viewers services/auth services/content services/server services/editor services/comments && tsc -p site/tsconfig.json",
+    "typecheck": "tsc -b packages/contracts packages/kernel packages/theme packages/viewers services/auth services/content services/server services/editor services/comments && tsc -p site/tsconfig.json",
     "site:build": "npm run build -w @platform/site",
     "site:start": "npm run start -w @platform/site",
-    "server": "npm run build -w @platform/contracts -w @platform/kernel -w @platform/content -w @platform/server && node services/server/dist/bin.js"
+    "server": "npm run build -w @platform/contracts -w @platform/kernel -w @platform/theme -w @platform/content -w @platform/server && node services/server/dist/bin.js"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",

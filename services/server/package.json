@@ -20,7 +20,8 @@
   "dependencies": {
     "@platform/contracts": "*",
     "@platform/content": "*",
-    "@platform/kernel": "*"
+    "@platform/kernel": "*",
+    "@platform/theme": "*"
   },
   "devDependencies": {
     "typescript": "^5.7.2",

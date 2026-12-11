@@ -1,7 +1,7 @@
 // End-to-end tests against the docs server (services/server): the site built with platform.server.config.js,
 // sign-in with an email and a password, saves through the server, and the rebuild that follows. The server
 // writes this repository's site/docs without a commit; the tests put the files back afterwards.
-// Needs the server built first: npm run build -w @platform/contracts -w @platform/kernel -w @platform/content -w @platform/server
+// Needs the server built first: npm run build -w @platform/contracts -w @platform/kernel -w @platform/theme -w @platform/content -w @platform/server
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 3220;

@@ -41,6 +41,14 @@ To add a server feature, for example a new sign-in method:
 4. Add a case to `services/server/test/boot.test.ts`, including a refused config.
 5. Add a row to the table above.
 
+## Design (in `packages/theme`)
+
+`packages/theme/src/theme.ts` is the one place for colors, fonts, sizes and corner radius, for light and dark. To change the design, edit that file and rebuild; nothing else needs a change.
+
+- The site, the editor, the comments, the viewers and the search window read the `--theme-*` CSS variables that `themeStylesheet()` makes from it. The server's sign-in page gets the same variables.
+- New styles use `var(--theme-...)`. A literal color or font outside `packages/theme` fails `scripts/theme-single-source.test.ts`.
+- A new design value: add the field in `theme.ts`, give it a variable in `packages/theme/src/stylesheet.ts`, then use the variable.
+
 ## Site and editor
 
 | To add | Plug into |

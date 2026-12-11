@@ -1,5 +1,7 @@
 // The sign-in page of private docs: shown instead of any page while the visitor has no session.
 // Plain HTML with a little script; the forms post to the same sign-in routes the editor uses.
+// Its colors and fonts are the project theme (@platform/theme), in the reader's system light or dark mode.
+import { theme, themeStylesheet } from '@platform/theme';
 
 /** "<" written so that it cannot close the <script> element it sits in. */
 const LT_IN_SCRIPT = String.fromCharCode(92) + 'u003c';
@@ -13,16 +15,15 @@ export function loginPage({ title, methods }: { title: string; methods: { id: st
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sign in - ${esc(title)}</title>
 <style>
-  :root { color-scheme: light dark; --bg: #f4eedf; --fg: #131b3f; --muted: #55608a; --accent: #6357c9; --card: #fffaf0; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #131b3f; --fg: #f4eedf; --muted: #9fb1e0; --accent: #8f8ae8; --card: #0c1230; } }
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, sans-serif; }
-  main { width: min(360px, calc(100vw - 32px)); background: var(--card); padding: 28px; border-radius: 12px; box-shadow: 0 4px 24px rgb(0 0 0 / 0.15); }
-  h1 { font-size: 1.3rem; margin: 0 0 4px; } p { color: var(--muted); margin: 0 0 20px; }
+${themeStylesheet(theme, 'system')}
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--theme-bg); color: var(--theme-text); font-family: var(--theme-font-base); font-size: var(--theme-size-base); line-height: 1.5; }
+  main { width: min(360px, calc(100vw - 32px)); background: var(--theme-surface); padding: 28px; border-radius: calc(var(--theme-radius) * 2); box-shadow: 0 4px 24px color-mix(in srgb, black 15%, transparent); }
+  h1 { font-family: var(--theme-font-heading); font-weight: var(--theme-heading-weight); font-size: 1.3rem; margin: 0 0 4px; } p { color: var(--theme-text-muted); margin: 0 0 20px; }
   label { display: block; font-size: 0.9rem; margin: 12px 0 4px; }
-  input { width: 100%; box-sizing: border-box; padding: 9px 10px; border: 1px solid var(--muted); border-radius: 6px; font: inherit; background: transparent; color: inherit; }
-  button { margin-top: 18px; width: 100%; padding: 10px; border: 0; border-radius: 6px; background: var(--accent); color: #fff; font: inherit; cursor: pointer; }
-  button:disabled { opacity: 0.6; } #error { color: #c0392b; min-height: 1.5em; margin: 12px 0 0; }
-  .or { text-align: center; margin: 18px 0 10px; color: var(--muted); font-size: 0.9rem; } #google { display: flex; justify-content: center; }
+  input { width: 100%; box-sizing: border-box; padding: 9px 10px; border: 1px solid var(--theme-text-muted); border-radius: var(--theme-radius); font: inherit; background: transparent; color: inherit; }
+  button { margin-top: 18px; width: 100%; padding: 10px; border: 0; border-radius: var(--theme-radius); background: var(--theme-primary); color: var(--theme-on-primary); font: inherit; cursor: pointer; }
+  button:disabled { opacity: 0.6; } #error { color: var(--theme-danger); min-height: 1.5em; margin: 12px 0 0; }
+  .or { text-align: center; margin: 18px 0 10px; color: var(--theme-text-muted); font-size: 0.9rem; } #google { display: flex; justify-content: center; }
 </style></head>
 <body><main>
 <h1>${esc(title)}</h1>

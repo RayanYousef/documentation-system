@@ -14,7 +14,7 @@ COPY examples ./examples
 COPY platform.config.js platform.server.config.js tsconfig.base.json ./
 COPY docker ./docker
 RUN npm ci --no-audit --no-fund \
- && npm run build -w @platform/contracts -w @platform/kernel -w @platform/viewers -w @platform/auth -w @platform/content -w @platform/server
+ && npm run build -w @platform/contracts -w @platform/kernel -w @platform/theme -w @platform/viewers -w @platform/auth -w @platform/content -w @platform/server
 ENV NODE_ENV=production
 EXPOSE 4000
 VOLUME ["/data"]

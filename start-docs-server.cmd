@@ -10,7 +10,7 @@ for /f %%c in ('curl -s -m 3 -o nul -w "%%{http_code}" %URL%') do set CODE=%%c
 if "%CODE%"=="200" goto open
 
 echo Building the server...
-call npm run build -w @platform/contracts -w @platform/kernel -w @platform/content -w @platform/server
+call npm run build -w @platform/contracts -w @platform/kernel -w @platform/theme -w @platform/content -w @platform/server
 if errorlevel 1 (
   echo The build failed. See the messages above.
   pause

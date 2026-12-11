@@ -1,98 +1,132 @@
 /**
- * Any CSS included here will be global. The classic template
- * bundles Infima by default. Infima is a CSS framework designed to
- * work well for content-centric websites.
+ * Global styles of the docs site.
+ *
+ * No color, font or size is written in this file. Every value comes from the theme
+ * (packages/theme/src/theme.ts), which reaches the page as the --theme-* variables
+ * (see docusaurus.config.js, the "platform-theme" plugin). This file only says which
+ * part of Docusaurus (Infima) uses which theme value, so a change to the theme changes
+ * the whole site.
  */
 
-/* You can override the default Infima variables here. */
 :root {
-  /* Arcade brand — LIGHT (derived: same hues, contrast-safe) */
-  --bg: #F4EEDF;
-  --surface: #EFE7D2;
-  --text: #131B3F;
-  --primary: #6357C9;      /* accessible violet — 4.86:1 on --bg */
-  --interactive: #217770;  /* accessible teal  — 4.61:1 on --bg */
-  --treasure: #D9A441;
-  --info: #5C88D8;         /* decorative/gradient only — not body text on cream */
-  --outline: #D3D8E4;
-  --gradient: linear-gradient(135deg, #8F8AE8 0%, #5C88D8 50%, #43C8BE 100%);
+  /* Brand color and its shades (Infima needs six; they follow --theme-primary). */
+  --ifm-color-primary: var(--theme-primary);
+  --ifm-color-primary-dark: color-mix(in srgb, var(--theme-primary) 90%, black);
+  --ifm-color-primary-darker: color-mix(in srgb, var(--theme-primary) 85%, black);
+  --ifm-color-primary-darkest: color-mix(in srgb, var(--theme-primary) 70%, black);
+  --ifm-color-primary-light: color-mix(in srgb, var(--theme-primary) 85%, white);
+  --ifm-color-primary-lighter: color-mix(in srgb, var(--theme-primary) 78%, white);
+  --ifm-color-primary-lightest: color-mix(in srgb, var(--theme-primary) 60%, white);
 
-  --ifm-color-primary: #6357C9;
-  --ifm-color-primary-dark: #4F41C2;
-  --ifm-color-primary-darker: #493CB9;
-  --ifm-color-primary-darkest: #3C3199;
-  --ifm-color-primary-light: #776DD0;
-  --ifm-color-primary-lighter: #8178D3;
-  --ifm-color-primary-lightest: #A098DE;
+  /* Surfaces, text, links, lines. */
+  --ifm-background-color: var(--theme-bg);
+  --ifm-background-surface-color: var(--theme-surface);
+  --ifm-font-color-base: var(--theme-text);
+  --ifm-heading-color: var(--theme-text);
+  --ifm-link-color: var(--theme-link);
+  --ifm-link-hover-color: var(--theme-link-hover);
+  --ifm-navbar-link-hover-color: var(--theme-primary);
+  --ifm-menu-color-active: var(--theme-primary);
+  --ifm-toc-border-color: var(--theme-outline);
+  --ifm-footer-background-color: var(--theme-footer);
+  --docusaurus-highlighted-code-line-bg: color-mix(in srgb, var(--theme-text) 10%, transparent);
 
-  --ifm-background-color: var(--bg);
-  --ifm-background-surface-color: var(--surface);
-  --ifm-font-color-base: var(--text);
-  --ifm-heading-color: var(--text);
-  --ifm-link-color: var(--interactive);
-  --ifm-link-hover-color: #164E49;
-  --ifm-navbar-link-hover-color: var(--primary);
-  --ifm-menu-color-active: var(--primary);
-  --ifm-toc-border-color: var(--outline);
-  --ifm-footer-background-color: #0C1230;
-  --ifm-code-font-size: 95%;
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
+  /* Typography and shape. */
+  --ifm-font-family-base: var(--theme-font-base);
+  --ifm-heading-font-family: var(--theme-font-heading);
+  --ifm-font-family-monospace: var(--theme-font-mono);
+  --ifm-font-size-base: var(--theme-size-base);
+  --ifm-line-height-base: var(--theme-line-height-base);
+  --ifm-heading-font-weight: var(--theme-heading-weight);
+  --ifm-code-font-size: var(--theme-code-size);
+  --ifm-global-radius: var(--theme-radius);
+  --platform-tab-label-size: var(--theme-tab-label-size);
 }
 
-/* Dark mode: the exact arcade palette (bg/surface swapped vs the old theme) */
+/* Status colors (admonitions, alerts, pills): each follows one theme value. */
+:root {
+  --ifm-color-success: var(--theme-success);
+  --ifm-color-success-dark: color-mix(in srgb, var(--theme-success) 90%, black);
+  --ifm-color-success-darker: color-mix(in srgb, var(--theme-success) 85%, black);
+  --ifm-color-success-darkest: color-mix(in srgb, var(--theme-success) 70%, black);
+  --ifm-color-success-light: color-mix(in srgb, var(--theme-success) 85%, white);
+  --ifm-color-success-lighter: color-mix(in srgb, var(--theme-success) 78%, white);
+  --ifm-color-success-lightest: color-mix(in srgb, var(--theme-success) 60%, white);
+  --ifm-color-success-contrast-background: color-mix(in srgb, var(--theme-success) 10%, white);
+  --ifm-color-success-contrast-foreground: color-mix(in srgb, var(--theme-success) 30%, black);
+
+  --ifm-color-info: var(--theme-info);
+  --ifm-color-info-dark: color-mix(in srgb, var(--theme-info) 90%, black);
+  --ifm-color-info-darker: color-mix(in srgb, var(--theme-info) 85%, black);
+  --ifm-color-info-darkest: color-mix(in srgb, var(--theme-info) 70%, black);
+  --ifm-color-info-light: color-mix(in srgb, var(--theme-info) 85%, white);
+  --ifm-color-info-lighter: color-mix(in srgb, var(--theme-info) 78%, white);
+  --ifm-color-info-lightest: color-mix(in srgb, var(--theme-info) 60%, white);
+  --ifm-color-info-contrast-background: color-mix(in srgb, var(--theme-info) 10%, white);
+  --ifm-color-info-contrast-foreground: color-mix(in srgb, var(--theme-info) 30%, black);
+
+  --ifm-color-warning: var(--theme-warning);
+  --ifm-color-warning-dark: color-mix(in srgb, var(--theme-warning) 90%, black);
+  --ifm-color-warning-darker: color-mix(in srgb, var(--theme-warning) 85%, black);
+  --ifm-color-warning-darkest: color-mix(in srgb, var(--theme-warning) 70%, black);
+  --ifm-color-warning-light: color-mix(in srgb, var(--theme-warning) 85%, white);
+  --ifm-color-warning-lighter: color-mix(in srgb, var(--theme-warning) 78%, white);
+  --ifm-color-warning-lightest: color-mix(in srgb, var(--theme-warning) 60%, white);
+  --ifm-color-warning-contrast-background: color-mix(in srgb, var(--theme-warning) 10%, white);
+  --ifm-color-warning-contrast-foreground: color-mix(in srgb, var(--theme-warning) 30%, black);
+
+  --ifm-color-danger: var(--theme-danger);
+  --ifm-color-danger-dark: color-mix(in srgb, var(--theme-danger) 90%, black);
+  --ifm-color-danger-darker: color-mix(in srgb, var(--theme-danger) 85%, black);
+  --ifm-color-danger-darkest: color-mix(in srgb, var(--theme-danger) 70%, black);
+  --ifm-color-danger-light: color-mix(in srgb, var(--theme-danger) 85%, white);
+  --ifm-color-danger-lighter: color-mix(in srgb, var(--theme-danger) 78%, white);
+  --ifm-color-danger-lightest: color-mix(in srgb, var(--theme-danger) 60%, white);
+  --ifm-color-danger-contrast-background: color-mix(in srgb, var(--theme-danger) 10%, white);
+  --ifm-color-danger-contrast-foreground: color-mix(in srgb, var(--theme-danger) 30%, black);
+}
+
+/* Dark mode: the same links to the theme; only what Infima shades differently is said again. */
 [data-theme='dark'] {
-  --bg: #0C1230;
-  --surface: #131B3F;
-  --text: #F4EEDF;
-  --primary: #8F8AE8;
-  --interactive: #43C8BE;
-  --treasure: #D9A441;
-  --info: #5C88D8;
-  --outline: #1B2447;
-  --gradient: linear-gradient(135deg, #8F8AE8 0%, #5C88D8 50%, #43C8BE 100%);
+  --ifm-background-color: var(--theme-bg);
+  --ifm-background-surface-color: var(--theme-surface);
+  --ifm-font-color-base: var(--theme-text);
+  --ifm-heading-color: var(--theme-text);
+  --ifm-navbar-link-hover-color: var(--theme-link-hover);
+  --docusaurus-highlighted-code-line-bg: color-mix(in srgb, var(--theme-text) 8%, transparent);
 
-  --ifm-color-primary: #8F8AE8;
-  --ifm-color-primary-dark: #716BE2;
-  --ifm-color-primary-darker: #635CDF;
-  --ifm-color-primary-darkest: #362DD6;
-  --ifm-color-primary-light: #ADA9EE;
-  --ifm-color-primary-lighter: #BBB8F1;
-  --ifm-color-primary-lightest: #E8E7FA;
-
-  --ifm-background-color: var(--bg);
-  --ifm-background-surface-color: var(--surface);
-  --ifm-font-color-base: var(--text);
-  --ifm-heading-color: var(--text);
-  --ifm-link-color: var(--interactive);
-  --ifm-link-hover-color: #83DCD5;
-  --ifm-navbar-link-hover-color: #83DCD5;
-  --ifm-toc-border-color: var(--outline);
-  --ifm-footer-background-color: #0C1230;
-  --docusaurus-highlighted-code-line-bg: rgba(244, 238, 223, 0.08);
+  --ifm-color-success-contrast-background: color-mix(in srgb, var(--theme-success) 30%, black);
+  --ifm-color-success-contrast-foreground: color-mix(in srgb, var(--theme-success) 10%, white);
+  --ifm-color-info-contrast-background: color-mix(in srgb, var(--theme-info) 30%, black);
+  --ifm-color-info-contrast-foreground: color-mix(in srgb, var(--theme-info) 10%, white);
+  --ifm-color-warning-contrast-background: color-mix(in srgb, var(--theme-warning) 30%, black);
+  --ifm-color-warning-contrast-foreground: color-mix(in srgb, var(--theme-warning) 10%, white);
+  --ifm-color-danger-contrast-background: color-mix(in srgb, var(--theme-danger) 30%, black);
+  --ifm-color-danger-contrast-foreground: color-mix(in srgb, var(--theme-danger) 10%, white);
 }
 
 /* Brand component rules */
 .button-primary,
 .button--primary {
-  background: var(--primary);
-  color: var(--bg);
+  background: var(--theme-primary);
+  color: var(--theme-on-primary);
 }
 
 .xp-badge {
-  background: var(--treasure);
-  color: #131B3F;
+  background: var(--theme-treasure);
+  color: var(--theme-on-highlight);
 }
 
 .hero-title,
 .hero__title {
-  background: var(--gradient);
+  background: var(--theme-gradient);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .level-up {
-  color: var(--treasure);
+  color: var(--theme-treasure);
 }
 
 /* Navbar logo: display the square brand mark as a circle */
@@ -120,7 +154,7 @@
   width: 24px;
   height: 24px;
   display: flex;
-  background-color: var(--text);
+  background-color: var(--theme-text);
   -webkit-mask-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12'/%3E%3C/svg%3E");
   mask-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12'/%3E%3C/svg%3E");
   -webkit-mask-repeat: no-repeat;
@@ -131,11 +165,7 @@
 }
 
 /* ── Tab labels read like a heading (live site and the in-place editor, which use the same Infima markup) ──
-   One value sets the size: 1.5rem is the size of an H3 in a doc page (Docusaurus `.markdown > h3`);
-   2rem is an H2. */
-:root {
-  --platform-tab-label-size: 1.5rem;
-}
+   One value sets the size: `tabLabelSize` in the theme. */
 
 .markdown .tabs__item {
   font-family: var(--ifm-heading-font-family);

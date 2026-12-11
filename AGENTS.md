@@ -20,5 +20,6 @@ The docs follow OKF Core: a generated `index.md` in every folder, and one hand-w
 ## The code
 
 - `docs/extension-map.md` lists every seam: what to implement and where to register it.
+- The design (colors, fonts, sizes) is written only in `packages/theme/src/theme.ts`. Everywhere else use `var(--theme-...)`; never a literal color or font.
 - Checks before a commit: `npm run typecheck`, `npm run lint`, `npm test`.
 - Design notes and plans are in `docs/design/`.

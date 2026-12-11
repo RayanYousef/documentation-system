@@ -1,1 +1,1 @@
-{ "extends": "../../tsconfig.base.json", "compilerOptions": { "rootDir": "src", "outDir": "dist", "types": ["node"] }, "include": ["src"], "references": [{ "path": "../../packages/contracts" }, { "path": "../../packages/kernel" }, { "path": "../content" }] }
+{ "extends": "../../tsconfig.base.json", "compilerOptions": { "rootDir": "src", "outDir": "dist", "types": ["node"] }, "include": ["src"], "references": [{ "path": "../../packages/contracts" }, { "path": "../../packages/kernel" }, { "path": "../../packages/theme" }, { "path": "../content" }] }

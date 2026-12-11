@@ -25,6 +25,7 @@
     "@platform/content": "*",
     "@platform/contracts": "*",
     "@platform/editor": "*",
+    "@platform/theme": "*",
     "@platform/viewers": "*",
     "clsx": "^2.0.0",
     "prism-react-renderer": "^2.3.0",

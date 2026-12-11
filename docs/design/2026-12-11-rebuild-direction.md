@@ -84,6 +84,8 @@ Each phase gets its own plan when it starts. Phases 2 and 3 need a short design 
 5. Tabs without a `groupId` share the address key `tab`; tabs with a `groupId` use it as the key (Docusaurus behaviour).
 6. The generator copy in `scripts/okf-generate.cjs` differs from the skill in one place: a block-list item that is a map (the `sources` entries) is ignored instead of refused. The same change belongs in the `ray-okf-core` skill.
 
+7. The design has one source, `packages/theme/src/theme.ts`. It becomes `--theme-*` CSS variables; the site, editor, comments, viewers, search window and sign-in page read only those. A test (`scripts/theme-single-source.test.ts`) refuses a literal color or font anywhere else. Code colors on read pages still come from the Prism themes named in the site config.
+
 ### Still open
 
 - Google sign-in needs a client ID from the Google Cloud console (Ray).
