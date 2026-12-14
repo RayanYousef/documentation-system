@@ -23,13 +23,13 @@ const platformConfig = {
   // frozen versions `<sitePath>/versioned_docs/version-<v>`, static assets `<sitePath>/static`.
   sitePath: 'site',
   // Site title (browser tab, home page).
-  title: 'Skyforge Documentation',
+  title: 'PraxiLabs Documentation',
   // Tagline shown under the title on the home page.
-  tagline: 'Documentation platform template for Unity projects',
+  tagline: 'Virtual World of Science Education — Documentation Hub',
   // Text next to the logo in the navbar.
-  navbarTitle: 'Skyforge Docs',
+  navbarTitle: 'PraxiLabs Docs',
   // Footer copyright line (any string; evaluated at build time).
-  footerCopyright: `Copyright ${new Date().getFullYear()} Skyforge. Built with the Documentation Platform.`,
+  footerCopyright: `Copyright ${new Date().getFullYear()} PraxiLabs. Virtual World of Science Education.`,
   // Feature switches. editor: show the in-place Edit button on Latest doc pages. viewers: 3D viewer UI.
   // search: mount the Orama search plugin in the site. comments: comments on the text of Latest doc pages
   // (stored in <sitePath>/comments/, published into the build; signing in to comment needs editor).

@@ -18,6 +18,7 @@ import { useEditablePage } from '@site/src/components/InPlaceEdit/useEditablePag
 import { useCommentsEnabled } from '@site/src/components/Comments/useCommentsEnabled';
 import { FeatureHeader } from '@site/src/components/FeatureHeader';
 import { featureHeaderOf } from '@site/src/components/FeatureHeader/featureHeader';
+import { BrandHero } from '@site/src/components/BrandHero';
 
 type Props = WrapperProps<typeof ContentType>;
 
@@ -57,6 +58,7 @@ export default function ContentWrapper(props: Props) {
   // A feature page shows its header card (name, version, status, owner) in place of the plain title.
   const { metadata, frontMatter, contentTitle } = useDoc();
   const feature = featureHeaderOf(frontMatter as Record<string, unknown>, metadata.title);
+  const isHome = metadata.id === 'index';
   const doc = feature
     ? (
       <div className={clsx(ThemeClassNames.docs.docMarkdown, 'markdown')}>
@@ -64,7 +66,14 @@ export default function ContentWrapper(props: Props) {
         <MDXContent>{props.children}</MDXContent>
       </div>
     )
-    : <Content {...props} />;
+    : isHome
+      ? (
+        <>
+          <BrandHero />
+          <Content {...props} />
+        </>
+      )
+      : <Content {...props} />;
 
   const startEdit = useCallback(() => { setNotice(null); setView({ kind: 'edit' }); }, []);
   useEffect(() => (page ? onEditRequest(startEdit) : undefined), [page, startEdit]);

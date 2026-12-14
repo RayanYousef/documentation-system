@@ -62,6 +62,22 @@ export class ServerAuthProvider implements AuthProvider {
     return { name: id.name, login: id.login, email: typeof id.email === 'string' ? id.email : null, role: id.role };
   }
 
+  /** Adopts an active server cookie session (e.g. from signing in to private docs) without asking for credentials again. */
+  async resume(): Promise<{ session: Session; identity: Identity } | null> {
+    try {
+      const data = await this.call('/api/auth/me?optional=1', { method: 'GET' });
+      const id = data['identity'] as Partial<Identity> | null | undefined;
+      const token = data['token'];
+      if (!id || typeof token !== 'string' || typeof id.name !== 'string' || typeof id.login !== 'string' || (id.role !== 'viewer' && id.role !== 'editor')) return null;
+      return {
+        session: { provider: this.id, token, createdAt: new Date().toISOString() },
+        identity: { name: id.name, login: id.login, email: typeof id.email === 'string' ? id.email : null, role: id.role },
+      };
+    } catch {
+      return null;
+    }
+  }
+
   /** Forgets the session cookie the server set for private reading. Never fails the sign-out. */
   async logout(): Promise<void> {
     await this.f(`${this.base}/api/auth/logout`, { method: 'POST', credentials: 'same-origin' }).catch(() => undefined);

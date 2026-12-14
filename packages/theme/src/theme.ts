@@ -67,56 +67,65 @@ export interface Theme {
   radius: string;
 }
 
-const SYSTEM_SANS = "system-ui, -apple-system, 'Segoe UI', Roboto, Ubuntu, Cantarell, 'Noto Sans', Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol'";
-const GRADIENT = ['#8F8AE8', '#5C88D8', '#43C8BE'] as const;
-const STATUS = { success: '#00A400', info: '#54C7EC', warning: '#FFBA00', danger: '#FA383E', onDanger: '#FFFFFF' };
-const HIGHLIGHT = { highlight: '#FFC400', onHighlight: '#2B1D00' };
+const SYSTEM_SANS = "system-ui, -apple-system, 'Segoe UI Variable', 'Segoe UI', Roboto, Ubuntu, Cantarell, 'Noto Sans', Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol'";
+const LIGHT_GRADIENT = ['#00A89D', '#7348BD', '#E03E52'] as const;
+const DARK_GRADIENT = ['#2DD4C8', '#A27EF5', '#F05264'] as const;
 
-/** The arcade theme: cream paper in light mode, deep navy in dark mode, violet and teal accents. */
+/** The PraxiLabs theme: crisp lab alabaster in light mode, virtual-lab twilight violet in dark mode, with teal, violet and coral accents. */
 export const theme: Theme = {
   light: {
-    bg: '#F4EEDF',
-    surface: '#EFE7D2',
-    text: '#131B3F',
-    textMuted: '#55608A',
-    primary: '#6357C9', // 4.86:1 on bg
-    onPrimary: '#F4EEDF',
-    link: '#217770', // 4.61:1 on bg
-    linkHover: '#164E49',
-    outline: '#D3D8E4',
-    treasure: '#D9A441',
-    footer: '#0C1230',
-    gradient: GRADIENT,
-    ...STATUS,
-    ...HIGHLIGHT,
-    code: { keyword: '#00009F', string: '#E3116C', number: '#36ACAA', comment: '#999988', name: '#D73A49', type: '#00A4DB', punct: '#393A34' },
+    bg: '#F7F5FC',
+    surface: '#FFFFFF',
+    text: '#1B1433',
+    textMuted: '#5A4F7A',
+    primary: '#6C42B5', // 6.4:1 on bg
+    onPrimary: '#FFFFFF',
+    link: '#007A73', // 4.9:1 on bg
+    linkHover: '#005954',
+    outline: '#DDD6EE',
+    treasure: '#E6B800',
+    footer: '#150E2B',
+    gradient: LIGHT_GRADIENT,
+    success: '#009E73',
+    info: '#0097B2',
+    warning: '#E5A000',
+    danger: '#DF3140',
+    onDanger: '#FFFFFF',
+    highlight: '#FACC15',
+    onHighlight: '#241900',
+    code: { keyword: '#6C42B5', string: '#C82848', number: '#007A73', comment: '#7A7294', name: '#B8336A', type: '#00829B', punct: '#2F264A' },
   },
   dark: {
-    bg: '#0C1230',
-    surface: '#131B3F',
-    text: '#F4EEDF',
-    textMuted: '#9FB1E0',
-    primary: '#8F8AE8',
-    onPrimary: '#0C1230',
-    link: '#43C8BE',
-    linkHover: '#83DCD5',
-    outline: '#1B2447',
-    treasure: '#D9A441',
-    footer: '#0C1230',
-    gradient: GRADIENT,
-    ...STATUS,
-    ...HIGHLIGHT,
-    code: { keyword: '#FF79C6', string: '#F1FA8C', number: '#BD93F9', comment: '#6272A4', name: '#50FA7B', type: '#8BE9FD', punct: '#F8F8F2' },
+    bg: '#110C22',
+    surface: '#1B1435',
+    text: '#F4F2FA',
+    textMuted: '#B2A8D1',
+    primary: '#A27EF5', // 7.1:1 on bg
+    onPrimary: '#110C22',
+    link: '#2DD4C8', // 10.6:1 on bg (Oxi visor cyan)
+    linkHover: '#6FECE2',
+    outline: '#2F2454',
+    treasure: '#F5CC27',
+    footer: '#0B0717',
+    gradient: DARK_GRADIENT,
+    success: '#22C58B',
+    info: '#38D2E0',
+    warning: '#F5C229',
+    danger: '#F25563',
+    onDanger: '#FFFFFF',
+    highlight: '#F5CC27',
+    onHighlight: '#1E1500',
+    code: { keyword: '#C792EA', string: '#FF758F', number: '#2DD4C8', comment: '#7C72A6', name: '#72F1B8', type: '#67E8F9', punct: '#E8E4F3' },
   },
   typography: {
     fontBase: SYSTEM_SANS,
     fontHeading: SYSTEM_SANS,
     fontMono: "SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace",
     sizeBase: '100%',
-    lineHeightBase: '1.65',
+    lineHeightBase: '1.68',
     headingWeight: '700',
-    codeSize: '95%',
+    codeSize: '93%',
     tabLabelSize: '1.5rem',
   },
-  radius: '0.4rem',
+  radius: '0.6rem',
 };

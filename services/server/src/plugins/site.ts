@@ -19,6 +19,9 @@ const TYPES: Record<string, string> = {
 
 const isFile = (p: string) => stat(p).then((s) => s.isFile(), () => false);
 
+/** Brand artwork shown on the sign-in screen before a visitor has a session. */
+const SIGNIN_BRAND_ASSETS = new Set(['img/logo.png', 'img/favicon.png', 'img/oxi-signin.webp']);
+
 /** The file a URL path names inside `root`, or null. Never a path outside `root`. */
 export async function resolveStatic(root: string, urlPath: string): Promise<string | null> {
   let rel: string;
@@ -50,13 +53,15 @@ export function sitePlugin(world: World): Plugin<SiteConfig> {
         async handle(req, res, url) {
           if (url.pathname === '/' && config.basePath !== '/') { res.writeHead(302, { Location: config.basePath }); res.end(); return; }
           if (!url.pathname.startsWith(config.basePath)) { sendJson(res, 404, { error: { code: 'NOT_FOUND', message: `The docs live under ${config.basePath}` } }); return; }
-          if (config.private && !sessions.verify(requestToken(req))) {
+          const relPath = url.pathname.slice(config.basePath.length);
+          const isBrandAsset = SIGNIN_BRAND_ASSETS.has(relPath);
+          if (config.private && !isBrandAsset && !sessions.verify(requestToken(req))) {
             res.writeHead(401, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
-            res.end(loginPage({ title: config.title, methods: methods.list().map((m) => ({ id: m.id, ...m.publicInfo })) }));
+            res.end(loginPage({ title: config.title, basePath: config.basePath, methods: methods.list().map((m) => ({ id: m.id, ...m.publicInfo })) }));
             return;
           }
-          const file = await resolveStatic(config.dir, url.pathname.slice(config.basePath.length));
-          const target = file ?? (await resolveStatic(config.dir, '404.html'));
+          const file = await resolveStatic(config.dir, relPath);
+          const target = file ?? (isBrandAsset ? null : await resolveStatic(config.dir, '404.html'));
           if (!target) { sendJson(res, 404, { error: { code: 'NOT_FOUND', message: `No file at ${url.pathname}, and the site has no build in ${config.dir} yet` } }); return; }
           const type = TYPES[path.extname(target).toLowerCase()] ?? 'application/octet-stream';
           // Private docs must not stay in shared caches; built assets have hashed names and may be cached by the browser.

@@ -24,7 +24,7 @@ describe('themeStylesheet', () => {
     const vars = paletteVariables(theme.light);
     expect(vars['--theme-text-muted']).toBe(theme.light.textMuted);
     expect(vars['--theme-code-keyword']).toBe(theme.light.code.keyword);
-    expect(vars['--theme-gradient']).toBe('linear-gradient(135deg, #8F8AE8 0%, #5C88D8 50%, #43C8BE 100%)');
+    expect(vars['--theme-gradient']).toBe(`linear-gradient(135deg, ${theme.light.gradient[0]} 0%, ${theme.light.gradient[1]} 50%, ${theme.light.gradient[2]} 100%)`);
     expect(sharedVariables(theme)['--theme-tab-label-size']).toBe('1.5rem');
   });
 

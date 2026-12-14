@@ -33,7 +33,13 @@ export async function currentCommentEditor(deps: CommentSessionDeps): Promise<Co
   try {
     const access = await resolveEditAccess(deps);
     const stored = access.sessionStore.load();
-    if (!stored) return null;
+    if (!stored) {
+      const resumed = await access.auth.resume?.();
+      if (!resumed) return null;
+      access.sessionStore.save(resumed.session, false);
+      rememberVerified(resumed.session.token, resumed.identity);
+      return commentEditorFor(access, deps.config, resumed.session, resumed.identity, deps.fetch);
+    }
     let identity = verifiedIdentity(stored.token);
     if (!identity) {
       identity = await access.auth.verify(stored);
@@ -62,6 +68,13 @@ export async function obtainCommentEditor(deps: CommentSessionDeps): Promise<Com
       if (e instanceof AuthError && e.code === 'NETWORK') throw new Error(`Could not check your saved sign-in. ${e.message}`);
       access.sessionStore.clear();
       notice = `Your saved session is no longer valid and was forgotten. ${(e as Error).message}`;
+    }
+  } else if (access.auth.resume) {
+    const resumed = await access.auth.resume();
+    if (resumed) {
+      access.sessionStore.save(resumed.session, false);
+      rememberVerified(resumed.session.token, resumed.identity);
+      return commentEditorFor(access, deps.config, resumed.session, resumed.identity, deps.fetch);
     }
   }
   const signed = await dialog({ auth: access.auth, config: deps.config, mode: access.mode }, notice);

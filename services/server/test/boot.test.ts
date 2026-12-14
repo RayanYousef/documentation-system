@@ -251,14 +251,26 @@ describe('docs server: reading', () => {
 
   it('private docs: no session shows the sign-in page; after signing in the page is served', async () => {
     const s = await started(localRows({ site: { private: true, title: 'Team Docs' }, api: { readers: 'signed-in' } }));
+    await mkdir(path.join(s.dir, 'build', 'img'), { recursive: true });
+    await writeFile(path.join(s.dir, 'build', 'img', 'logo.png'), 'png-bytes');
     const locked = await fetch(`${s.url}/docs/`);
     expect(locked.status).toBe(401);
     const html = await locked.text();
     expect(html).toContain('These docs are private');
     expect(html).toContain(CLIENT_ID);
+    expect(html).toContain('/docs/img/oxi-signin.webp');
+    // Sign-in screen brand assets load without a session; other assets stay private.
+    expect((await fetch(`${s.url}/docs/img/logo.png`)).status).toBe(200);
+    expect((await fetch(`${s.url}/docs/img/oxi-signin.webp`)).status).toBe(404);
     const res = await post(`${s.url}/api/auth/password`, { email: 'vera@example.com', password: 'viewer pass' });
     const cookie = res.headers.get('set-cookie')!.split(';')[0]!;
     expect(await (await fetch(`${s.url}/docs/`, { headers: { cookie } })).text()).toBe('<h1>docs home</h1>');
+    // ServerAuthProvider.resume() picks up the cookie session so Edit/Comments need no second sign-in.
+    expect(await new ServerAuthProvider({ url: s.url }).resume()).toBeNull();
+    const withCookie: typeof fetch = (input, init) => fetch(input, { ...init, headers: { ...(init?.headers as Record<string, string>), cookie } });
+    const resumed = await new ServerAuthProvider({ url: s.url, fetch: withCookie }).resume();
+    expect(resumed?.identity).toMatchObject({ email: 'vera@example.com', role: 'viewer' });
+    expect(resumed?.session.token).toMatch(/\./);
     await expect(new HttpContentBackend(`${s.url}/api/content`).listPages('current')).rejects.toMatchObject({ code: 'FORBIDDEN' });
   });
 });

@@ -112,10 +112,15 @@ export function sessionsPlugin(world: World): Plugin<SessionsConfig> {
       const routes = ctx.get('routes');
       ctx.effect(() => routes.register({
         id: 'auth:me', method: 'GET', path: '/api/auth/me',
-        handle(req, res) {
-          const identity = sessions.verify(requestToken(req));
-          if (!identity) { sendJson(res, 401, { error: { code: 'INVALID_CREDENTIALS', message: 'Not signed in, or the session expired. Sign in again.' } }); return; }
-          sendJson(res, 200, { identity });
+        handle(req, res, url) {
+          const token = requestToken(req);
+          const identity = sessions.verify(token);
+          if (!identity) {
+            if (url.searchParams.get('optional') === '1') { sendJson(res, 200, { identity: null }); return; }
+            sendJson(res, 401, { error: { code: 'INVALID_CREDENTIALS', message: 'Not signed in, or the session expired. Sign in again.' } });
+            return;
+          }
+          sendJson(res, 200, { identity, token });
         },
       }));
       ctx.effect(() => routes.register({

@@ -35,4 +35,6 @@ export interface AuthProvider {
   readonly id: string;
   login(credentials: Credentials): Promise<Session>;
   verify(session: Session): Promise<Identity>;
+  /** Restores an already-active session (such as a server session cookie from signing in to read private docs). */
+  resume?(): Promise<{ session: Session; identity: Identity } | null>;
 }

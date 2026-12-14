@@ -19,7 +19,20 @@ export function useEditSession(host: InPlaceHost, page: EditablePage): { state: 
     if (state.phase !== 'checking-session') return undefined;
     let cancelled = false;
     const stored = host.sessionStore.load();
-    if (!stored) { dispatch({ type: 'need-sign-in' }); return undefined; }
+    if (!stored) {
+      if (!host.auth.resume) { dispatch({ type: 'need-sign-in' }); return undefined; }
+      host.auth.resume().then(
+        (resumed) => {
+          if (cancelled) return;
+          if (!resumed) { dispatch({ type: 'need-sign-in' }); return; }
+          host.sessionStore.save(resumed.session, false);
+          rememberVerified(resumed.session.token, resumed.identity);
+          dispatch({ type: 'session-ok', session: resumed.session, identity: resumed.identity });
+        },
+        () => { if (!cancelled) dispatch({ type: 'need-sign-in' }); },
+      );
+      return () => { cancelled = true; };
+    }
     const known = verifiedIdentity(stored.token);
     if (known) { dispatch({ type: 'session-ok', session: stored, identity: known }); return undefined; }
     host.auth.verify(stored).then(

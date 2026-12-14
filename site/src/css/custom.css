@@ -111,6 +111,14 @@ html[data-theme='dark'] {
 .button-primary,
 .button--primary {
   background: var(--theme-primary);
+  border-color: var(--theme-primary);
+  color: var(--theme-on-primary);
+}
+
+.button-primary:hover,
+.button--primary:hover {
+  background: var(--ifm-color-primary-dark);
+  border-color: var(--ifm-color-primary-dark);
   color: var(--theme-on-primary);
 }
 
@@ -131,9 +139,83 @@ html[data-theme='dark'] {
   color: var(--theme-treasure);
 }
 
-/* Navbar logo: display the square brand mark as a circle */
+/* ── PraxiLabs brand chrome: navbar, sidebar, typography, footer ── */
+
+.navbar {
+  background-color: var(--theme-surface);
+  background-image: var(--theme-gradient);
+  background-size: 100% 3px;
+  background-repeat: no-repeat;
+  background-position: top left;
+  border-bottom: 1px solid var(--theme-outline);
+  box-shadow: 0 2px 12px color-mix(in srgb, var(--theme-footer) 8%, transparent);
+}
+
+/* Keep the isometric PraxiLabs cube crisp without circular cropping. */
+.navbar__logo {
+  height: 2rem;
+  margin-right: 0.55rem;
+}
+
 .navbar__logo img {
-  border-radius: 50%;
+  border-radius: 0;
+  object-fit: contain;
+}
+
+.navbar__title {
+  font-weight: var(--theme-heading-weight);
+  letter-spacing: -0.015em;
+}
+
+/* Sidebar navigation polish */
+.theme-doc-sidebar-container {
+  border-right: 1px solid var(--theme-outline) !important;
+}
+
+.menu__link {
+  border-radius: var(--theme-radius);
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.menu__link--active:not(.menu__link--sublist) {
+  background: color-mix(in srgb, var(--theme-primary) 14%, transparent);
+  color: var(--theme-primary);
+  font-weight: 600;
+}
+
+/* Article typography and surfaces */
+.markdown h1,
+.markdown h2,
+.markdown h3 {
+  letter-spacing: -0.02em;
+}
+
+.markdown h2 {
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--theme-outline) 80%, transparent);
+}
+
+.markdown table {
+  border-radius: var(--theme-radius);
+  overflow: hidden;
+}
+
+.markdown blockquote {
+  border-left: 3px solid var(--theme-link);
+  background: color-mix(in srgb, var(--theme-surface) 75%, transparent);
+  border-radius: 0 var(--theme-radius) var(--theme-radius) 0;
+  padding: 0.65rem 1rem;
+}
+
+.theme-code-block {
+  border: 1px solid var(--theme-outline);
+  border-radius: var(--theme-radius);
+}
+
+/* Footer polish */
+.footer--dark {
+  background-color: var(--theme-footer);
+  border-top: 2px solid color-mix(in srgb, var(--theme-primary) 45%, transparent);
 }
 
 /* ── Navbar GitHub repository link ── */
