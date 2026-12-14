@@ -2,7 +2,7 @@
 type: feature
 title: Docs server
 description: The small server that signs people in with an email or a Google account, keeps the docs private, saves pages on their behalf and rebuilds the site.
-version: "0.1.0"
+version: "0.1.1"
 status: draft
 owner: Ray
 tags: [platform, server, auth, docker]
@@ -32,7 +32,7 @@ sidebar_position: 9
 
     **Sign-in.** `auth-password` checks a users file (scrypt hashes, written by `add-user`). `auth-google` checks a Google ID token with Google and accepts only the listed domains or addresses. Both give a session cookie and a token; the site sends the token as a Bearer header.
 
-    **Saving.** `content-local` writes to the site folder and can commit with git; `content-github` writes through the GitHub API with the robot token named by `tokenEnv`. Either way the author of the change is the signed-in person, never what the browser sends. A viewer's save is refused.
+    **Saving.** `content-local` writes to the site folder and can commit with git; saving a page that did not change makes no commit and still succeeds; `content-github` writes through the GitHub API with the robot token named by `tokenEnv`. Either way the author of the change is the signed-in person, never what the browser sends. A viewer's save is refused.
 
     **Rebuilds.** `site-builder` runs the site build a few seconds after the last save into a new folder and swaps it in when the build succeeds. `GET /api/site/build` tells the state and the last error.
 
@@ -46,10 +46,12 @@ sidebar_position: 9
   </TabItem>
 
   <TabItem value="history" label="History">
+    0.1.1 - Saving a page with no changes no longer fails with a git error.
+
     0.1.0 - First version: email and password, Google sign-in, private reading, local and GitHub saving, rebuilds and a Docker image.
   </TabItem>
 </Tabs>
 
 # Latest change
 
-0.1.0 - First version: email and password, Google sign-in, private reading, local and GitHub saving, rebuilds and a Docker image.
+0.1.1 - Saving a page with no changes no longer fails with a git error.

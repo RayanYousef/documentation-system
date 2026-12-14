@@ -11,6 +11,8 @@ export async function git(cwd: string, ...args: string[]): Promise<string> {
 
 export async function commitAll(cwd: string, message: string, author: Author): Promise<string> {
   await git(cwd, 'add', '-A');
+  // Saving a page that did not change leaves nothing to commit; that is a successful save, not an error.
+  if (!(await git(cwd, 'status', '--porcelain'))) return git(cwd, 'rev-parse', 'HEAD');
   await git(cwd, '-c', `user.name=${author.name}`, '-c', `user.email=${author.email}`, 'commit', '-q', '-m', message, '--author', `${author.name} <${author.email}>`);
   return git(cwd, 'rev-parse', 'HEAD');
 }

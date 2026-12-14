@@ -30,6 +30,15 @@ describe('GitCommitter', () => {
     expect(await git(dir, 'tag', '--list')).toBe('v1');
     await rm(dir, { recursive: true, force: true });
   });
+
+  it('a save with no changes makes no commit and returns the current sha instead of failing', async () => {
+    const dir = await tempRepo();
+    const head = await git(dir, 'rev-parse', 'HEAD');
+    const before = await commitCount(dir);
+    await expect(new GitCommitter().commit(dir, 'Update A', author)).resolves.toBe(head);
+    expect(await commitCount(dir)).toBe(before);
+    await rm(dir, { recursive: true, force: true });
+  });
 });
 
 describe('WorkingTreeCommitter', () => {
