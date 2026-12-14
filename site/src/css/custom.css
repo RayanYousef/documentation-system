@@ -86,8 +86,10 @@
   --ifm-color-danger-contrast-foreground: color-mix(in srgb, var(--theme-danger) 30%, black);
 }
 
-/* Dark mode: the same links to the theme; only what Infima shades differently is said again. */
-[data-theme='dark'] {
+/* Dark mode: the same links to the theme; only what Infima shades differently is said again. The selector is
+   html[data-theme='dark'], not [data-theme='dark']: the CSS minifier merges rules with the same selector, which put
+   this block before Infima's own dark defaults, and Infima's values won. */
+html[data-theme='dark'] {
   --ifm-background-color: var(--theme-bg);
   --ifm-background-surface-color: var(--theme-surface);
   --ifm-font-color-base: var(--theme-text);

@@ -34,6 +34,10 @@ for (const mode of ['dark', 'light'] as const) {
     await page.goto('systems/inventory');
     await expect(page.locator('html')).toHaveAttribute('data-theme', mode);
     await page.waitForLoadState('networkidle');
+    // The site's own colours come from the theme file, not from Infima's defaults for the mode.
+    for (const [ifm, theme] of [['--ifm-background-color', '--theme-bg'], ['--ifm-background-surface-color', '--theme-surface'], ['--ifm-font-color-base', '--theme-text']]) {
+      expect(await rgb(page, ifm), `${ifm} in ${mode} mode`).toBe(await rgb(page, theme));
+    }
     const before = await chromeStyles(page);
 
     await openEditor(page, 'systems/inventory');
