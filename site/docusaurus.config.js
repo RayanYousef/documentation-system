@@ -138,6 +138,7 @@ export default async function createConfig() {
         items: [
           { type: 'docsVersionDropdown', position: 'left', dropdownActiveClassDisabled: true },
           { type: 'docSidebar', sidebarId: 'docsSidebar', position: 'left', label: 'Documentation' },
+          { to: '/how-to-use/', position: 'left', label: 'How to use' },
           { href: repoUrl, position: 'right', className: 'header-github-link', 'aria-label': 'GitHub repository' },
         ],
       },
