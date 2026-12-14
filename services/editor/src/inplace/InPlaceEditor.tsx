@@ -102,6 +102,8 @@ export function InPlaceEditor({ host, page, skin, onExit }: InPlaceEditorProps) 
   const save = async () => {
     if (!session || state.phase !== 'editing') return;
     const next = compose();
+    // Nothing changed since the page was loaded: no commit, no rebuild.
+    if (next === state.loaded) { exit({ notice: 'No changes to save.' }); return; }
     dispatch({ type: 'save-start' });
     try {
       const res = await session.backend.writePage(CURRENT_VERSION, page.path, next, { message: state.message.trim() || defaultMessage, author: authorOf(session.identity), expectedEtag: state.etag });

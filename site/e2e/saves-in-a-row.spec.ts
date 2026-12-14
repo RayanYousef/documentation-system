@@ -44,6 +44,15 @@ test('three saves in a row, the last after a reload: every edit is there', async
   expect(fileOnMain(gh, INVENTORY)).toContain('Edit 1. Edit 2. Edit 3.');
 });
 
+test('Save with no changes makes no commit and says so', async ({ page, gh }) => {
+  const before = commitMessages(gh).length;
+  await openEditor(page, 'systems/inventory');
+  await save(page);
+  await expect(page.getByRole('status').filter({ hasText: 'No changes to save.' })).toBeVisible();
+  await expect(page.getByTestId('saved-banner')).toHaveCount(0);
+  expect(commitMessages(gh).length).toBe(before);
+});
+
 test('saving one page and then another keeps both pages', async ({ page, gh }) => {
   await openEditor(page, 'systems/inventory');
   await caretAfter(page, 'An inventory is a fixed-size array');

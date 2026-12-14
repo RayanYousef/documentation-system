@@ -204,6 +204,14 @@ describe('InPlaceEditor: editing and saving', () => {
     expect(pendingEdits.get('systems/inventory.md', host.buildSha)).toMatchObject({ text: expected, commitSha: 'abcdef1234567890' });
   });
 
+  it('Save with no changes writes nothing and closes the editor with "No changes to save."', async () => {
+    const { backend, onExit, host } = await signedIn({ 'systems/inventory.md': PAGE });
+    await click(button('Save'));
+    expect(backend.writePage).not.toHaveBeenCalled();
+    expect(onExit).toHaveBeenCalledWith({ notice: 'No changes to save.' });
+    expect(pendingEdits.get('systems/inventory.md', host.buildSha)).toBeNull();
+  });
+
   it('uses "Update <title>" when no commit message is given', async () => {
     const { backend } = await signedIn({ 'systems/inventory.md': PAGE });
     await type(byLabel('Page title'), 'Inventory 2');

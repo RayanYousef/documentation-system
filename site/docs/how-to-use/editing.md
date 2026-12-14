@@ -45,7 +45,7 @@ If a page uses something the visual editor cannot write back safely, it opens in
 
 ## Saving
 
-Click **Save**. The page shows your saved version with a line that says the site updates after the rebuild. The rebuild usually takes a minute or two (longer when many people save at once). Until then, other people still see the old page, and search does not know your change yet. Reload the page after a while to see the rebuilt site.
+Click **Save**. The page shows your saved version with a line that says the site updates after the rebuild. The rebuild usually takes a minute or two (longer when many people save at once). Until then, other people still see the old page, and search does not know your change yet. Reload the page after a while to see the rebuilt site. If you click **Save** without changing anything, the editor closes and says "No changes to save."; nothing is saved and nothing rebuilds.
 
 If someone else saved the same page after you opened it, nothing is overwritten. The editor says so and offers **Copy my version (Raw)** and **Reload latest**: copy your text, reload, and add your change again.
 

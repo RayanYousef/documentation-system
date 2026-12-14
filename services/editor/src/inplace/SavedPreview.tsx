@@ -33,11 +33,12 @@ export function SavedPreview({ host, page, text, commitSha, commitUrl, skin }: S
     <RichTextSkinProvider skin={skin ?? {}}>
       <div className="ped-ui" data-platform-saved-preview="">
         <p className="ped-banner ped-chrome" role="status" data-testid="saved-banner">
-          {host.mode === 'local-disk'
+          {/* One span: the banner is a flex row, and loose text around <code> would wrap as separate items. */}
+          <span>{host.mode === 'local-disk'
             ? <>Saved to disk. The page reloads when the dev server picks up the change; commit it with git when you are ready.</>
             : host.mode === 'server'
               ? <>Saved{commitSha ? <> as <code>{commitSha.slice(0, 7)}</code></> : null}. The site updates after the rebuild finishes (usually a minute or two); until then this tab shows your saved version.</>
-              : <>Saved as <code>{commitSha.slice(0, 7)}</code>{url ? <> (<a href={url} target="_blank" rel="noreferrer">view commit</a>)</> : null}. The public site updates after the deploy finishes (usually a few minutes); until then this tab shows your saved version.</>}
+              : <>Saved as <code>{commitSha.slice(0, 7)}</code>{url ? <> (<a href={url} target="_blank" rel="noreferrer">view commit</a>)</> : null}. The public site updates after the deploy finishes (usually a few minutes); until then this tab shows your saved version.</>}</span>
         </p>
         <div className="theme-doc-markdown markdown">
           {title && !/^\s*#\s/.test(body) && <header><h1>{title}</h1></header>}
