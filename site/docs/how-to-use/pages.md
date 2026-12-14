@@ -22,7 +22,7 @@ Every page you can edit has three buttons above it: **+ New page**, **Edit** and
 5. Click **Create**. While something is missing, **Create** stays off and a yellow line above it says what to add.
 6. A box in the bottom corner says **Rebuilding the site with your change**. After a minute or two it says **Your change is live**: click **Show it** to open the new page, then **Edit** to write it.
 
-A new folder also needs an **Overview** page that says what the folder is about. Add one with the path `<folder>/overview.md`; it becomes the folder's page.
+To make a new folder, type its name in the path, for example `systems/weather/rain`. Then add the folder's own page with the path `systems/weather/overview.md`: it says what the folder is about, it opens when someone clicks the folder, and the folder's pages are listed under it. Until a folder has one, it shows in the sidebar under its file name and has no page of its own.
 
 ## Rename or delete a page
 

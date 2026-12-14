@@ -13,6 +13,7 @@ Thank you for testing. Try the list below in any order, on any page. Nothing can
 **Reading**
 
 - [ ] Find a page with the sidebar, and another with search (**Ctrl + K**).
+- [ ] Click a folder in the sidebar and check that its page lists the pages in it.
 - [ ] Switch between light and dark.
 - [ ] Open the [Networking](../systems/networking/overview.md) feature page, switch tabs, copy the address and open it in a new tab.
 - [ ] Turn and zoom a 3D model on [Airship model](../assets/airship-model.md).
@@ -28,8 +29,9 @@ Thank you for testing. Try the list below in any order, on any page. Nothing can
 
 **Pages**
 
-- [ ] Add a new Blank page and a new Feature page, and fill them in.
-- [ ] Rename a page, then delete it.
+- [ ] Add a new Blank page with **+ New page**, and a new Feature page from inside the editor (**Page actions**), and fill them in.
+- [ ] Watch the box in the bottom corner after you create a page, and open the page with **Show it**.
+- [ ] Rename or move a page with **More ▾**, then delete it.
 - [ ] Change a page's description and tags in **Page settings**, and find the page by its new tag.
 
 **Comments**

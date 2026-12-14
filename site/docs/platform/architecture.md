@@ -29,7 +29,7 @@ The repository is an npm-workspaces monorepo. Every runtime piece is a workspace
 
 ## One-process composition (Phase 1)
 
-Phase 1 is a static composition: there is no server. Everything runs either at build time in Node (prebuild artifacts, Docusaurus) or in the reader's browser (site and in-place editor, GitHub API calls with the editor's own token). On `npm start` the dev server adds one same-origin endpoint that writes edits to disk.
+Phase 1 is a static composition: there is no server. (The [docs server](server.md) is a second composition of the same packages, for teams without GitHub accounts: it signs people in, saves through its own GitHub token or to a folder, and rebuilds the site. This section describes the static one.) Everything runs either at build time in Node (prebuild artifacts, Docusaurus) or in the reader's browser (site and in-place editor, GitHub API calls with the editor's own token). On `npm start` the dev server adds one same-origin endpoint that writes edits to disk.
 
 ```text
 platform.config.js

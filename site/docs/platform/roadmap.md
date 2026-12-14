@@ -1,6 +1,6 @@
 ---
 title: Roadmap
-description: Lists what Phase 2 adds (password provider from GitHub secrets, server-side content service behind a Hono shell, a gate for private viewing, Docker or Node deployment, the push-triggered documentation updater) and the editor's known minor issues; open it to see what is planned versus shipped before proposing a change.
+description: Shows which Phase 2 plans shipped as the docs server and how, what is still open (a deploy workflow for the server, the push-triggered documentation updater), and the editor's known minor issues.
 type: reference
 tags: [platform, roadmap, phase-2, hono, gate, docker, updater]
 resource: https://github.com/RayanYousef/documentation-system/blob/main/docs/design/2026-09-06-documentation-platform-design.md
@@ -14,21 +14,20 @@ Phase 1 (shipped) is the static composition documented in [Architecture](archite
 
 ## Phase 2
 
-### Password provider from GitHub secrets (spec 4.3)
+Most of Phase 2 shipped as the [docs server](server.md) (version 0.1.0), built a little differently from the original plan:
 
-`PasswordProvider` in `services/auth`: reads a users list (`username`, Argon2id hash, `role`) from an environment variable populated from a GitHub secret at deploy time; `login` verifies the hash and issues a JWT signed with a private key; the public key is published at `/.well-known/docs-platform-jwks.json`; `verify` validates signature and expiry. Requires a new `Credentials` member (`kind: 'password'`) and a new `auth.provider` value. No existing provider changes. Guide: [Add an auth provider](extending/add-auth-provider.md).
+| Planned | What shipped |
+|---|---|
+| Password provider from GitHub secrets (spec 4.3) | Email and password from a users file (scrypt hashes, `add-user` command), plus Google sign-in for listed domains; `ServerAuthProvider` in `services/auth`. |
+| Server-side content service in a Hono shell (spec 4.4, 4.8) | One Node process built by a small kernel (`packages/kernel`) from config rows: content routes, auth routes, the site and a site builder that rebuilds after every change. |
+| Gate for private viewing (spec 4.6) | `site` with `private: true`: readers who are not signed in get the sign-in page. |
+| Docker or Node deployment (spec 4.8) | A `Dockerfile` and `npm run server`; no deploy workflow yet. The trial server runs it with a script on the host. |
 
-### Server-side content service in a Hono shell (spec 4.4, 4.8)
+Still open:
 
-A thin Hono application mounting the services on paths in one process: `/` (gate plus site, with in-place editing), `/api/content/*`, `/api/auth/*`, `/api/search`. The content route promotes today's `serveContentBackend` bridge: the server-side backend holds the GitHub token as a secret and enforces the auth session; browsers keep using `HttpContentBackend` (`content: { backend: 'http', url }`). `search` becomes an HTTP endpoint backed by the same `buildSearchIndex` and `searchRaw` functions the backends use today (the prebuilt `search-index-<version>.json` is not read by any backend yet). An OpenAPI document is derived from the TypeScript contracts at this point. Guides: [Add a content backend](extending/add-content-backend.md), [Add a new service module](extending/add-service-module.md).
+### Deploy workflow for the server
 
-### Gate for private viewing (spec 4.6)
-
-`services/gate` serves the built site only with a valid session (a cookie carrying the JWT from the password provider) and redirects to a login page otherwise. Phase 1 has no gate; the site is public. Guide: [Add a new service module](extending/add-service-module.md).
-
-### Docker or Node deployment (spec 4.8)
-
-The shell ships as a Docker image or a plain Node process; a new workflow builds it on push to `main` while `deploy-pages.yml` continues to publish the static site until it is retired. Guide: [Add a deploy target](extending/add-deploy-target.md).
+A workflow that builds the server image on push to `main`, next to `deploy-pages.yml`. Guide: [Add a deploy target](extending/add-deploy-target.md).
 
 ### Push-triggered documentation updater (spec 4.11)
 
@@ -43,7 +42,7 @@ Carried over from [Editor service](editor.md); none blocks daily use.
 - The frontmatter form has no `sources` field; edit them in Raw.
 - The New page dialog derives its default `resource` from the first `codeRepos` entry only.
 - A failed `components.json` fetch falls back to the bundled component list without telling the user.
-- Sign-in on the live site needs a fine-grained token pasted by hand; a GitHub OAuth or device flow needs a server (see the Hono shell above).
+- Sign-in on the GitHub Pages site needs a fine-grained token pasted by hand; teams that do not want that use the [docs server](server.md), which signs people in with an email and password or Google.
 
 ## Not planned
 

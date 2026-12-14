@@ -8,7 +8,9 @@ sidebar_position: 2
 
 ## Start editing
 
-Click **Edit** above the page, or **Edit this page** at the bottom. The first time in a browser tab, a small window asks for your email and password. Leave **Remember on this device** ticked to skip it next time; untick it on a shared computer.
+Click **Edit** above the page, or **Edit this page** at the bottom. If you signed in on the site's sign-in page, the editor opens straight away. If you are not signed in yet, a small window asks for your email and password first. Leave **Remember on this device** ticked to skip it next time; untick it on a shared computer.
+
+The buttons next to **Edit** (**+ New page** and **More ▾**) are explained in [Adding, renaming and deleting pages](pages.md).
 
 The page turns into an editor in the same place. It still looks like the page, so you see the result while you type.
 

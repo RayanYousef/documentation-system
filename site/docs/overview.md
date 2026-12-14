@@ -2,7 +2,7 @@
 type: app
 title: Skyforge Documentation
 description: What Skyforge is, which version these docs describe, and where to start reading.
-version: "1.3.0"
+version: "1.3.1"
 sidebar_label: About Skyforge
 sidebar_position: 1
 ---
@@ -13,4 +13,4 @@ New to this site? [How to use these docs](how-to-use/overview.md) explains readi
 
 # Latest change
 
-1.3.0 - A folder page is now the folder overview with its pages listed under it; New page, Rename and Delete are on every page without opening the editor; a box shows when a change is live.
+1.3.1 - The guides and platform pages describe the site as it is now: one sign-in, folder pages, the page buttons, the rebuild box, the docs server in the roadmap, auth and architecture pages.

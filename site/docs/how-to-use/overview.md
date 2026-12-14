@@ -10,11 +10,12 @@ This site is a documentation tool. People read the docs here, and anyone with an
 
 ## Quick start
 
-1. Sign in with the email and password you were given.
-2. Open any page from the sidebar on the left, or press **Ctrl + K** to search.
+1. Sign in with the email and password you were given. You sign in once; editing and comments use the same sign-in.
+2. Open any page from the sidebar on the left, or press **Ctrl + K** to search. Click a folder to see what it is about and the pages in it.
 3. Click **Edit** above the page. Change some text, then click **Save**.
-4. Wait a minute or two. The site rebuilds and everyone sees your change.
-5. Select some text and click **Comment** to leave a note on it.
+4. A box in the bottom corner says the site is being rebuilt. After a minute or two it says **Your change is live**, and everyone sees your change.
+5. To add a page, click **+ New page** above any page. To rename, move or delete one, click **More ▾**.
+6. Select some text and click **Comment** to leave a note on it.
 
 ## Accounts
 
