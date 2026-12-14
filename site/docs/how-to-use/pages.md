@@ -16,10 +16,10 @@ All of these are in the editor: click **Edit** on any page first.
    - **Blank**: a title and one paragraph.
    - **Feature page**: a header card with version, status and owner, and the tabs Overview, How to use, Technical, Testing and History.
 4. Fill in the fields:
-   - **path**: the folder is filled in for you. Add the file name, ending in `.md`, for example `systems/weather.md`. Type a new folder name in the path to make a sub-folder.
+   - **path**: the folder is filled in for you. Add a page name after it, for example `systems/weather`. You do not need to type `.md`; the line under the path shows the file the page is saved as. Type a new folder name in the path to make a sub-folder.
    - **title** and **description** (one sentence about the page).
    - **type**: for example `guide` or `reference`. A Feature page fills in `feature`.
-5. Click **Create**. A line in the edit bar says the page appears after the rebuild.
+5. Click **Create**. While something is missing, **Create** stays off and a yellow line above it says what to add. After you click it, a line in the edit bar says the page appears after the rebuild.
 6. After a minute or two, reload. The page is in the sidebar, the folder page and search. Open it and click **Edit** to write it.
 
 A new folder also needs an **Overview** page that says what the folder is about. Add one with the path `<folder>/overview.md`.

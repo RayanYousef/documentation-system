@@ -88,6 +88,29 @@ describe('NewPageDialog', () => {
     const guide = await mount(<FrontmatterForm fields={{ ...fields, type: 'guide', version: '', status: '' }} typesInUse={['guide']} onChange={() => {}} />);
     expect(guide.querySelector('[aria-label="version"]')).toBeNull();
   });
+  it('adds .md to the path when it is left out and shows the file it will save', async () => {
+    const onCreate = vi.fn(async () => {});
+    const host = await mount(<NewPageDialog typesInUse={['guide']} defaultResource="" onCreate={onCreate} onClose={() => {}} />);
+    await type(byLabel(host, 'New page path'), ' assets/forge-notes ');
+    expect(host.querySelector('[data-testid="new-page-file"]')!.textContent).toBe('Saved as assets/forge-notes.md');
+    await type(byLabel(host, 'New page title'), 'Forge notes');
+    await type(byLabel(host, 'New page description'), 'Notes on the forge.');
+    await click(button(host, 'Create'));
+    await tick();
+    expect(onCreate).toHaveBeenCalledWith('assets/forge-notes.md', expect.any(String));
+  });
+  it('says what is missing while Create is off, and the message goes away when all is filled in', async () => {
+    const host = await mount(<NewPageDialog typesInUse={['guide']} defaultResource="" defaultPath="assets/" onCreate={async () => {}} onClose={() => {}} />);
+    const missing = () => host.querySelector('[data-testid="new-page-missing"]')?.textContent;
+    expect(button(host, 'Create').disabled).toBe(true);
+    expect(missing()).toBe('To create the page, add a page name in the path, a title and a description.');
+    await type(byLabel(host, 'New page path'), 'assets/forge-notes');
+    await type(byLabel(host, 'New page title'), 'Forge notes');
+    expect(missing()).toBe('To create the page, add a description.');
+    await type(byLabel(host, 'New page description'), 'Notes on the forge.');
+    expect(missing()).toBeUndefined();
+    expect(button(host, 'Create').disabled).toBe(false);
+  });
   it('labels the dialog by its heading', async () => {
     const host = await mount(<NewPageDialog typesInUse={[]} defaultResource="" onCreate={async () => {}} onClose={() => {}} />);
     const dialog = host.querySelector('[role="dialog"]')!;

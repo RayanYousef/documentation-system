@@ -2,7 +2,7 @@
 type: app
 title: Skyforge Documentation
 description: What Skyforge is, which version these docs describe, and where to start reading.
-version: "1.2.0"
+version: "1.2.1"
 sidebar_label: About Skyforge
 sidebar_position: 1
 ---
@@ -13,4 +13,4 @@ New to this site? [How to use these docs](how-to-use/overview.md) explains readi
 
 # Latest change
 
-1.2.0 - Added How to use these docs, a guide to reading, editing, pages and comments.
+1.2.1 - A new page no longer needs ".md" typed at the end of its path, and the New page dialog says what is still missing.
