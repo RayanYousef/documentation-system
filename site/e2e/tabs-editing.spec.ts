@@ -125,7 +125,7 @@ test('New page offers Blank or Feature page; a Feature page is a draft feature a
   await dialog.getByLabel('New page description').fill('How crafting turns items into other items; open it to change recipes.');
   await expect(dialog.getByLabel('New page type')).toHaveValue('feature');
   await button(page, 'Create').click();
-  await expect(page.getByTestId('edit-status')).toContainText('Created systems/crafting.md');
+  await expect(page.getByRole('status').filter({ hasText: 'Created systems/crafting.md' })).toBeVisible();
   expect(commitMessages(gh)[0]).toBe('Add systems/crafting.md');
   const text = fileOnMain(gh, 'site/docs/systems/crafting.md')!;
   expect(text).toContain('title: Crafting');

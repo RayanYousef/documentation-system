@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import versions from './versions.json' with { type: 'json' };
 import { okfFrontMatter } from './plugins/okf-front-matter.mjs';
+import { okfSidebarItems } from './plugins/sidebar-items.mjs';
 import { theme, themeStylesheet } from '@platform/theme';
 
 // The platform config: platform.config.js, or the file PLATFORM_CONFIG names (relative to the repository root),
@@ -118,6 +119,8 @@ export default async function createConfig() {
       ({
         docs: {
           sidebarPath: './sidebars.js',
+          // A folder's overview.md is the folder's page; OKF Core's generated index.md lists stay out of the sidebar.
+          sidebarItemsGenerator: okfSidebarItems,
           routeBasePath: '/',
           editUrl: `${repoUrl}/edit/${platform.deployBranch}/${platform.sitePath}/`,
           // Files that must not become pages, plus Docusaurus defaults.

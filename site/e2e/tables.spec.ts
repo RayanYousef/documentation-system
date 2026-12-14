@@ -105,6 +105,8 @@ test('Delete table removes it; the saved page has no table', async ({ page, gh }
   await toolbarButton(page, 'Table').click();
   await page.getByRole('menuitem', { name: 'Delete table' }).click();
   await expect(table(page)).toHaveCount(0);
-  await saveReloadAndEdit(page);
+  // Inserting a table and deleting it again leaves the page as it was: Save writes nothing.
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'No changes to save.' })).toBeVisible();
   expect(fileOnMain(gh, PAGE)).not.toContain('gone');
 });

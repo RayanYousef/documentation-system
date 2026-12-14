@@ -34,13 +34,20 @@ export interface InPlaceExit {
   saved?: SavedResult;
   /** Something to tell the reader after the editor closed (rename/delete/new page outcome). */
   notice?: string;
+  /** The docs changed (save, new page, rename, delete): the site shows them after the rebuild. `url` is the page to open then. */
+  changed?: { url: string | null };
 }
+
+/** A page operation to start with, from the reader's buttons: its dialog opens as soon as the editor is ready. */
+export type InitialPageAction = 'new' | 'rename' | 'delete';
 
 export interface InPlaceEditorProps {
   host: InPlaceHost;
   page: EditablePage;
   skin?: RichTextSkin;
   onExit(result: InPlaceExit): void;
+  /** Open this page operation's dialog once the editor is ready; cancelling it closes the editor again. */
+  initialAction?: InitialPageAction;
 }
 
 const authorOf = (id: Identity) => ({ name: id.name, email: id.email ?? `${id.login}@users.noreply.github.com` });
@@ -48,7 +55,7 @@ const folderOf = (path: string) => path.split('/').slice(0, -1).join('/');
 /** A Markdown body that starts with its own `# Title` (Docusaurus then shows that instead of the frontmatter title). */
 const bodyHasH1 = (body: string) => /^\s*#\s/.test(body);
 
-export function InPlaceEditor({ host, page, skin, onExit }: InPlaceEditorProps) {
+export function InPlaceEditor({ host, page, skin, onExit, initialAction }: InPlaceEditorProps) {
   const { state, dispatch, backend } = useEditSession(host, page);
   const body = useRef<RichTextHandle>(null);
   const [components, setComponents] = useState<ComponentsManifest>(DEFAULT_COMPONENTS);
@@ -60,6 +67,13 @@ export function InPlaceEditor({ host, page, skin, onExit }: InPlaceEditorProps) 
   const defaultMessage = `Update ${page.title}`;
 
   useEffect(() => { void loadComponentsManifest(host.componentsUrl).then(setComponents); }, [host.componentsUrl]);
+  // Started from a reader button (New page, Rename, Delete): open its dialog once, as soon as the page is loaded.
+  const startedWith = useRef<InitialPageAction | null>(null);
+  useEffect(() => {
+    if (!initialAction || startedWith.current || state.phase !== 'editing') return;
+    startedWith.current = initialAction;
+    setDialog(initialAction);
+  }, [initialAction, state.phase]);
   // Leaving with "discard" confirmed: the unmount that follows must not keep the edits as a draft.
   useUnsavedGuard(state.dirty, host.navigation, () => { exited.current = true; drafts.delete(page.path); });
 
@@ -109,7 +123,7 @@ export function InPlaceEditor({ host, page, skin, onExit }: InPlaceEditorProps) 
       const res = await session.backend.writePage(CURRENT_VERSION, page.path, next, { message: state.message.trim() || defaultMessage, author: authorOf(session.identity), expectedEtag: state.etag });
       if (host.mode !== 'local-disk') pendingEdits.save(page.path, { text: next, commitSha: res.commitSha, commitUrl: res.commitUrl, buildSha: host.buildSha, savedAt: Date.now() });
       dispatch({ type: 'saved', text: next, etag: res.etag }); // clean again: releases the unsaved-changes guard
-      exit({ saved: { text: next, commitSha: res.commitSha, commitUrl: res.commitUrl ?? (res.commitSha ? host.urls.commitUrl(res.commitSha) : null) } });
+      exit({ saved: { text: next, commitSha: res.commitSha, commitUrl: res.commitUrl ?? (res.commitSha ? host.urls.commitUrl(res.commitSha) : null) }, changed: { url: host.urls.pageUrl(page.path) } });
     } catch (e) {
       if (e instanceof ContentError && e.code === 'CONFLICT') dispatch({ type: 'conflict', mine: next, error: `${e.message}.` });
       else dispatch({ type: 'save-failed', error: (e as Error).message, problems: e instanceof ContentError && e.code === 'VALIDATION' && Array.isArray(e.details) ? (e.details as PageProblem[]) : [] });
@@ -142,27 +156,35 @@ export function InPlaceEditor({ host, page, skin, onExit }: InPlaceEditorProps) 
   };
 
   const pageOp = async (fn: () => Promise<void>) => { await fn(); setDialog(null); };
+  // A dialog closed without doing anything. Opened from a reader button with nothing edited: back to reading.
+  const closeDialog = () => {
+    setDialog(null);
+    if (startedWith.current && !state.dirty) exit({});
+  };
   const author = session ? authorOf(session.identity) : null;
 
   const createPage = (path: string, text: string) => pageOp(async () => {
     await session!.backend.createPage(CURRENT_VERSION, path, text, { message: `Add ${path}`, author: author! });
     const url = host.urls.pageUrl(path);
     if (host.mode === 'local-disk' && url) { if (!state.dirty || window.confirm(DISCARD_PROMPT)) { exit({ notice: `Created ${path}.` }); host.navigate(url); } return; }
+    // Nothing unsaved here: close the editor, so the reader sees the notice and, on the docs server, the rebuild status.
+    if (!state.dirty) { exit({ notice: `Created ${path}. It appears on the site after ${publishStep(host.mode)} finishes.`, changed: { url } }); return; }
     dispatch({ type: 'status', status: { kind: 'ok', text: `Created ${path}. It appears on the site after ${publishStep(host.mode)} finishes.`, url: null } });
   });
 
   const renamePage = (to: string) => pageOp(async () => {
     await session!.backend.renamePage(CURRENT_VERSION, page.path, to, { message: `Rename ${page.path} to ${to}`, author: author! });
     const url = host.urls.pageUrl(to);
-    exit({ notice: host.mode === 'local-disk' ? `Renamed to ${to}.` : `Renamed to ${to}. The new address works after ${publishStep(host.mode)} finishes.` });
+    exit({ notice: host.mode === 'local-disk' ? `Renamed to ${to}.` : `Renamed to ${to}. The new address works after ${publishStep(host.mode)} finishes.`, changed: { url } });
     if (host.mode === 'local-disk' && url) host.navigate(url);
   });
 
   const deletePage = () => pageOp(async () => {
     await session!.backend.deletePage(CURRENT_VERSION, page.path, { message: `Delete ${page.path}`, author: author! });
     const folder = folderOf(page.path);
-    exit({ notice: host.mode === 'local-disk' ? `Deleted ${page.path}.` : `Deleted ${page.path}. The page disappears from the site after ${publishStep(host.mode)} finishes.` });
-    host.navigate(host.urls.pageUrl(folder ? `${folder}/index.md` : 'index.md') ?? host.config.baseUrl);
+    const folderUrl = host.urls.pageUrl(folder ? `${folder}/overview.md` : 'overview.md') ?? host.config.baseUrl;
+    exit({ notice: host.mode === 'local-disk' ? `Deleted ${page.path}.` : `Deleted ${page.path}. The page disappears from the site after ${publishStep(host.mode)} finishes.`, changed: { url: folderUrl } });
+    host.navigate(folderUrl);
   });
 
   const publish = (version: string) => pageOp(async () => {
@@ -235,9 +257,9 @@ export function InPlaceEditor({ host, page, skin, onExit }: InPlaceEditorProps) 
           </div>
           {dialog === 'new' && <NewPageDialog typesInUse={[]} defaultPath={folder ? `${folder}/` : ''}
             defaultResource={firstRepo ? `https://github.com/${firstRepo.owner}/${firstRepo.repo}/blob/${firstRepo.defaultRef}/${firstRepo.pathPrefix ?? ''}` : ''}
-            onCreate={createPage} onClose={() => setDialog(null)} />}
-          {dialog === 'rename' && <RenamePageDialog path={page.path} dirty={state.dirty} onRename={renamePage} onClose={() => setDialog(null)} />}
-          {dialog === 'delete' && <DeletePageDialog path={page.path} dirty={state.dirty} onDelete={deletePage} onClose={() => setDialog(null)} />}
+            onCreate={createPage} onClose={closeDialog} />}
+          {dialog === 'rename' && <RenamePageDialog path={page.path} dirty={state.dirty} onRename={renamePage} onClose={closeDialog} />}
+          {dialog === 'delete' && <DeletePageDialog path={page.path} dirty={state.dirty} onDelete={deletePage} onClose={closeDialog} />}
           {dialog === 'publish' && <PublishDialog existing={versions} onPublish={publish} onClose={() => setDialog(null)} />}
         </div>
       </RichTextSkinProvider>

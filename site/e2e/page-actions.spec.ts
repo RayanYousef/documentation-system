@@ -1,4 +1,4 @@
-import { test, expect, openEditor, button, fileOnMain, commitMessages, changedInLastCommit } from './support';
+import { test, expect, openEditor, button, fileOnMain, commitMessages, changedInLastCommit, signInWithToken } from './support';
 
 const menu = async (page: import('@playwright/test').Page, item: string) => {
   await button(page, 'Page actions').click();
@@ -16,7 +16,7 @@ test('New page in this folder: path prefilled, one commit with the page', async 
   await dialog.getByLabel('New page type').fill('system');
   await dialog.getByLabel('New page resource').fill('https://github.com/RayanYousef/documentation-system/blob/main/examples/unity-project/Assets/Scripts/Combat/DamagePipeline.cs');
   await button(page, 'Create').click();
-  await expect(page.getByTestId('edit-status')).toContainText('Created systems/status-effects.md');
+  await expect(page.getByRole('status').filter({ hasText: 'Created systems/status-effects.md' })).toBeVisible();
   expect(commitMessages(gh)[0]).toBe('Add systems/status-effects.md');
   expect(fileOnMain(gh, 'site/docs/systems/status-effects.md')).toContain('title: Status Effects');
   expect(changedInLastCommit(gh)).toEqual(['site/docs/systems/status-effects.md']);
@@ -56,4 +56,31 @@ test('Publish version (writer, live mode) snapshots the docs and tags the commit
   expect(gh.tags()).toContain('docs-v1.1.0');
   expect(JSON.parse(fileOnMain(gh, 'site/versions.json')!)[0]).toBe('1.1.0');
   expect(fileOnMain(gh, 'site/versioned_docs/version-1.1.0/getting-started.md')).not.toBeNull();
+});
+
+test('New page from the reading view: signs in, opens the dialog, creates the page', async ({ page, gh }) => {
+  await page.goto('assets/');
+  await page.getByTestId('new-page-button').click();
+  await signInWithToken(page);
+  const dialog = page.getByRole('dialog', { name: 'New page' });
+  await expect(dialog.getByLabel('New page path')).toHaveValue('assets/');
+  await dialog.getByLabel('New page path').fill('assets/sky-whales');
+  await dialog.getByLabel('New page title').fill('Sky Whales');
+  await dialog.getByLabel('New page description').fill('The large creatures that drift between islands.');
+  await button(page, 'Create').click();
+  await expect(page.getByRole('status').filter({ hasText: 'Created assets/sky-whales.md' })).toBeVisible();
+  await expect(page.locator('[data-platform-editing]')).toHaveCount(0);
+  expect(fileOnMain(gh, 'site/docs/assets/sky-whales.md')).toContain('title: Sky Whales');
+});
+
+test('Cancel on a dialog opened from the reading view goes back to reading', async ({ page, gh: _gh }) => {
+  await page.goto('assets/forge-props');
+  await page.getByTestId('page-more-button').click();
+  await page.getByRole('menuitem', { name: 'Delete...' }).click();
+  await signInWithToken(page);
+  const dialog = page.getByRole('dialog', { name: /Delete/ });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.locator('[data-platform-editing]')).toHaveCount(0);
+  await expect(page.getByTestId('inplace-edit-button')).toBeVisible();
 });

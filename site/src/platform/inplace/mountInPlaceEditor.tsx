@@ -7,7 +7,7 @@ import React, { useEffect, useState } from 'react';
 import { useHistory } from '@docusaurus/router';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import { usePluginData } from '@docusaurus/useGlobalData';
-import { InPlaceEditor, SavedPreview, pendingEdits, type EditablePage, type InPlaceExit, type InPlaceHost } from '@platform/editor/inplace';
+import { InPlaceEditor, SavedPreview, pendingEdits, type EditablePage, type InitialPageAction, type InPlaceExit, type InPlaceHost } from '@platform/editor/inplace';
 import { usePlatformConfig } from '../usePlatformConfig';
 import { createInPlaceHost, type InPlaceGlobalData } from './createInPlaceHost';
 import { useEditorStylesheet } from './editorStylesheet';
@@ -36,11 +36,11 @@ function useInPlaceHost(): InPlaceHost | null {
 
 const Loading = () => <p className="ped-loading" style={{ fontStyle: 'italic', opacity: 0.8 }}>Loading the editor...</p>;
 
-export default function InPlaceEditorMount({ page, onExit }: { page: EditablePage; onExit(result: InPlaceExit): void }) {
+export default function InPlaceEditorMount({ page, onExit, initialAction }: { page: EditablePage; onExit(result: InPlaceExit): void; initialAction?: InitialPageAction }) {
   useEditorStylesheet();
   const host = useInPlaceHost();
   if (!host) return <Loading />;
-  return <InPlaceEditor host={host} page={page} skin={siteSkin} onExit={onExit} />;
+  return <InPlaceEditor host={host} page={page} skin={siteSkin} onExit={onExit} initialAction={initialAction} />;
 }
 
 export interface SavedPreviewMountProps {

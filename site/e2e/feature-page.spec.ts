@@ -1,6 +1,6 @@
 import { test, expect } from './support';
 
-const FEATURE = 'systems/networking/overview';
+const FEATURE = 'systems/networking/';
 
 test('a feature page shows its header card on top: name, version, status, owner and what it is', async ({ page }) => {
   await page.goto(FEATURE);

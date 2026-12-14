@@ -12,13 +12,16 @@ import type ContentType from '@theme/DocItem/Content';
 import type { WrapperProps } from '@docusaurus/types';
 import useIsBrowser from '@docusaurus/useIsBrowser';
 import ErrorBoundary from '@docusaurus/ErrorBoundary';
-import { EditButton } from '@site/src/components/InPlaceEdit/EditButton';
+import { EditButton, type ReaderAction } from '@site/src/components/InPlaceEdit/EditButton';
 import { onEditRequest, setFlashNotice, takeFlashNotice } from '@site/src/components/InPlaceEdit/editRequest';
 import { useEditablePage } from '@site/src/components/InPlaceEdit/useEditablePage';
 import { useCommentsEnabled } from '@site/src/components/Comments/useCommentsEnabled';
 import { FeatureHeader } from '@site/src/components/FeatureHeader';
 import { featureHeaderOf } from '@site/src/components/FeatureHeader/featureHeader';
 import { BrandHero } from '@site/src/components/BrandHero';
+import { FolderPages } from '@site/src/components/FolderPages';
+import { RebuildStatus } from '@site/src/components/RebuildStatus';
+import { startRebuildWatch } from '@site/src/components/RebuildStatus/rebuildWatch';
 
 type Props = WrapperProps<typeof ContentType>;
 
@@ -41,7 +44,7 @@ function hasPendingEdit(path: string): boolean {
 type Saved = { text: string; commitSha: string; commitUrl: string | null };
 type View =
   | { kind: 'read' }
-  | { kind: 'edit' }
+  | { kind: 'edit'; action?: ReaderAction }
   | { kind: 'saved'; saved?: Saved; contentType: unknown };
 
 const contentTypeOf = (children: ReactNode): unknown => (React.isValidElement(children) ? children.type : null);
@@ -58,8 +61,9 @@ export default function ContentWrapper(props: Props) {
   // A feature page shows its header card (name, version, status, owner) in place of the plain title.
   const { metadata, frontMatter, contentTitle } = useDoc();
   const feature = featureHeaderOf(frontMatter as Record<string, unknown>, metadata.title);
-  const isHome = metadata.id === 'index';
-  const doc = feature
+  // The home page is the root overview (site/plugins/okf-front-matter.mjs gives it the address "/").
+  const isHome = metadata.slug === '/';
+  const body = feature
     ? (
       <div className={clsx(ThemeClassNames.docs.docMarkdown, 'markdown')}>
         <FeatureHeader info={feature} withTitle={!contentTitle} />
@@ -74,8 +78,11 @@ export default function ContentWrapper(props: Props) {
         </>
       )
       : <Content {...props} />;
+  // A folder page (a folder's overview) lists the folder's pages under its text.
+  const doc = <>{body}<FolderPages permalink={metadata.permalink} isHome={isHome} /></>;
 
   const startEdit = useCallback(() => { setNotice(null); setView({ kind: 'edit' }); }, []);
+  const startAction = useCallback((action: ReaderAction) => { setNotice(null); setView({ kind: 'edit', action }); }, []);
   useEffect(() => (page ? onEditRequest(startEdit) : undefined), [page, startEdit]);
 
   // A save from this tab that the built page does not show yet.
@@ -92,9 +99,9 @@ export default function ContentWrapper(props: Props) {
 
   const noticeEl = notice && <div className="alert alert--info margin-bottom--md" role="status">{notice}</div>;
   if (!isBrowser) return doc;
-  // Not editable (a generated folder list, a frozen version): still shows a notice from an editor exit that
-  // navigated here, such as "Deleted <page>" on the folder's list.
-  if (!page) return <>{noticeEl}{doc}</>;
+  // Not editable (a frozen version, a generated list): still shows a notice from an editor exit that
+  // navigated here, such as "Deleted <page>" on the folder page, and the rebuild status.
+  if (!page) return <>{noticeEl}{doc}<RebuildStatus /></>;
 
   // Not while editing: the highlights go away with the layer and come back after the save.
   // Keyed by page: moving to another doc starts with that page's comments only (no card or panel carried over).
@@ -107,9 +114,10 @@ export default function ContentWrapper(props: Props) {
   if (view.kind === 'edit') {
     return (
       <Suspense fallback={<><p className="margin-bottom--sm" role="status"><em>Loading editor...</em></p>{doc}</>}>
-        <InPlaceEditorMount page={page} onExit={(r) => {
+        <InPlaceEditorMount page={page} initialAction={view.action} onExit={(r) => {
           setNotice(r.notice ?? null);
           setFlashNotice(r.notice ?? null);
+          if (r.changed) startRebuildWatch(r.changed.url);
           setView(r.saved ? { kind: 'saved', saved: { text: r.saved.text, commitSha: r.saved.commitSha, commitUrl: r.saved.commitUrl }, contentType } : { kind: 'read' });
         }} />
       </Suspense>
@@ -120,10 +128,11 @@ export default function ContentWrapper(props: Props) {
     return (
       <>
         {noticeEl}
-        <EditButton onEdit={startEdit} onPrefetch={() => void loadEditor()} before={comments} />
+        <EditButton onEdit={startEdit} onAction={startAction} isFolderPage={page.isOverview} onPrefetch={() => void loadEditor()} before={comments} />
         <Suspense fallback={doc}>
           <SavedPreviewMount page={page} saved={view.saved} onGone={backToRead} />
         </Suspense>
+        <RebuildStatus />
       </>
     );
   }
@@ -131,8 +140,9 @@ export default function ContentWrapper(props: Props) {
   return (
     <>
       {noticeEl}
-      <EditButton onEdit={startEdit} onPrefetch={() => void loadEditor()} before={comments} />
+      <EditButton onEdit={startEdit} onAction={startAction} isFolderPage={page.isOverview} onPrefetch={() => void loadEditor()} before={comments} />
       {doc}
+      <RebuildStatus />
     </>
   );
 }

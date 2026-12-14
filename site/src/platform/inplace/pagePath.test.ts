@@ -43,4 +43,8 @@ describe('pageUrl', () => {
     expect(pageUrl('/documentation-system/', 'index.md')).toBe('/documentation-system/');
     expect(pageUrl('/', 'a/b.mdx')).toBe('/a/b');
   });
+  it('a folder overview is the folder page, at the folder address', () => {
+    expect(pageUrl('/', 'systems/overview.md')).toBe('/systems/');
+    expect(pageUrl('/', 'overview.md')).toBe('/');
+  });
 });

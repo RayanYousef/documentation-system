@@ -66,6 +66,10 @@ test('an editor signs in with email and password, saves, and the rebuilt site sh
 
   const banner = page.getByTestId('saved-banner');
   await expect(banner).toContainText('The site updates after the rebuild finishes');
+  // The rebuild status box follows the server's build.
+  const status = page.getByTestId('rebuild-status');
+  await expect(status).toHaveAttribute('data-phase', 'building');
+  await expect(status).toContainText('Rebuilding the site with your change');
   await expect.poll(() => readFileSync(PAGE_FILE, 'utf8')).toContain('Saved through the docs server.');
   expect(git('rev-parse', 'HEAD')).toBe(headBefore); // commit: none in this config
 
@@ -74,7 +78,10 @@ test('an editor signs in with email and password, saves, and the rebuilt site sh
   await expect.poll(async () => (await (await request.get('api/site/build')).json()).state, { timeout: 60_000 }).toBe('idle');
   const html = await (await request.get('systems/inventory')).text();
   expect(html).toContain('Saved through the docs server.');
-  await page.reload();
+  await expect(status).toHaveAttribute('data-phase', 'live', { timeout: 30_000 });
+  await expect(status).toContainText('Your change is live.');
+  await status.getByRole('button', { name: 'Show it' }).click();
+  await expect(page.getByTestId('rebuild-status')).toHaveCount(0);
   await expect(page.getByTestId('saved-banner')).toHaveCount(0);
   await expect(page.locator('article .markdown')).toContainText('Saved through the docs server.');
 });

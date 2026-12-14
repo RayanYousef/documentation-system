@@ -1,11 +1,11 @@
-// @vitest-environment jsdom
+﻿// @vitest-environment jsdom
 import { describe, it, expect, afterEach, beforeAll, beforeEach, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { EditorView } from '@codemirror/view';
 import { AuthError, ContentError, type AuthProvider, type ContentBackend, type Identity, type PageContent, type PlatformConfig, type Session, type WriteOptions } from '@platform/contracts';
 import type { EditablePage, InPlaceHost, SessionStore } from '../host.js';
-import { InPlaceEditor, type InPlaceExit } from './InPlaceEditor.js';
+import { InPlaceEditor, type InitialPageAction, type InPlaceExit } from './InPlaceEditor.js';
 import { pendingEdits } from './pendingEdits.js';
 import { drafts, forgetVerifiedSessions } from './useEditSession.js';
 import { DISCARD_PROMPT } from './useUnsavedGuard.js';
@@ -76,7 +76,7 @@ function makeHost(backend: ReturnType<typeof fakeBackend>, over: Partial<InPlace
     capabilities: { publish: true, pageOps: true },
     sessionStore,
     navigation,
-    urls: { pageUrl: (p) => `/b/${p.replace(/(index)?\.mdx?$/, '')}`, commitUrl: (s) => `https://github.com/o/r/commit/${s}` },
+    urls: { pageUrl: (p) => `/b/${p.replace(/(index|overview)?\.mdx?$/, '')}`, commitUrl: (s) => `https://github.com/o/r/commit/${s}` },
     buildSha: 'build-1',
     navigate: vi.fn(),
     onSignedIn: vi.fn(),
@@ -87,13 +87,13 @@ function makeHost(backend: ReturnType<typeof fakeBackend>, over: Partial<InPlace
 
 const roots: Root[] = [];
 let container: HTMLElement;
-async function mount(host: InPlaceHost, page: EditablePage) {
+async function mount(host: InPlaceHost, page: EditablePage, initialAction?: InitialPageAction) {
   container = document.createElement('div');
   document.body.append(container);
   const root = createRoot(container);
   roots.push(root);
   const onExit = vi.fn<(r: InPlaceExit) => void>();
-  await act(async () => root.render(<InPlaceEditor host={host} page={page} onExit={onExit} />));
+  await act(async () => root.render(<InPlaceEditor host={host} page={page} onExit={onExit} initialAction={initialAction} />));
   await settle();
   return { onExit, root };
 }
@@ -164,7 +164,7 @@ describe('InPlaceEditor: sign-in', () => {
   });
 
   it('a token that cannot write is refused with the fix and a link to "Create your token"', async () => {
-    const message = 'This token can read the repo but cannot write to it. Give it Repository permissions → Contents: Read and write.';
+    const message = 'This token can read the repo but cannot write to it. Give it Repository permissions â†’ Contents: Read and write.';
     const { host } = makeHost(fakeBackend({ 'systems/inventory.md': PAGE }), {}, { id: 'github-token', login: vi.fn(async () => { throw new AuthError('CANNOT_WRITE', message); }) });
     await mount(host, inventory);
     await type(byLabel('GitHub token'), 'github_pat_x');
@@ -200,7 +200,7 @@ describe('InPlaceEditor: editing and saving', () => {
     await click(button('Save'));
     const expected = PAGE.replace('title: Inventory\n', 'title: Inventory and stacks\n');
     expect(backend.writePage).toHaveBeenCalledWith('current', 'systems/inventory.md', expected, { message: 'Rename the inventory page', author: { name: 'Mira', email: 'mira@example.com' }, expectedEtag: 'v1' });
-    expect(onExit).toHaveBeenCalledWith({ saved: { text: expected, commitSha: 'abcdef1234567890', commitUrl: 'https://github.com/o/r/commit/abcdef1234567890' } });
+    expect(onExit).toHaveBeenCalledWith({ saved: { text: expected, commitSha: 'abcdef1234567890', commitUrl: 'https://github.com/o/r/commit/abcdef1234567890' }, changed: { url: '/b/systems/inventory' } });
     expect(pendingEdits.get('systems/inventory.md', host.buildSha)).toMatchObject({ text: expected, commitSha: 'abcdef1234567890' });
   });
 
@@ -384,7 +384,7 @@ describe('InPlaceEditor: page actions', () => {
   });
 
   it('New page prefills the folder and creates the page', async () => {
-    const { backend } = await withMenu();
+    const { backend, onExit } = await withMenu();
     await click(button('New page in this folder...'));
     expect(byLabel('New page path').value).toBe('systems/');
     await type(byLabel('New page path'), 'systems/status.md');
@@ -392,7 +392,24 @@ describe('InPlaceEditor: page actions', () => {
     await type(byLabel('New page description'), 'Explains status effects.');
     await click(button('Create'));
     expect(backend.createPage).toHaveBeenCalledWith('current', 'systems/status.md', expect.stringContaining('title: Status'), expect.objectContaining({ message: 'Add systems/status.md' }));
-    expect(q('[data-testid="edit-status"]')!.textContent).toContain('after the deploy');
+    expect(onExit).toHaveBeenCalledWith({ notice: expect.stringContaining('Created systems/status.md. It appears on the site after the deploy'), changed: { url: '/b/systems/status' } });
+  });
+
+  it('New page with unsaved edits keeps the editor open and says so in the edit bar', async () => {
+    const backend = fakeBackend({ 'systems/inventory.md': PAGE });
+    const h = makeHost(backend);
+    h.sessionStore.preset(SESSION);
+    const { onExit } = await mount(h.host, inventory);
+    await type(byLabel('Page title'), 'Inventory 2');
+    await click(button('Page actions'));
+    await click(button('New page in this folder...'));
+    await type(byLabel('New page path'), 'systems/status');
+    await type(byLabel('New page title'), 'Status');
+    await type(byLabel('New page description'), 'Explains status effects.');
+    await click(button('Create'));
+    expect(backend.createPage).toHaveBeenCalled();
+    expect(onExit).not.toHaveBeenCalled();
+    expect(q('[data-testid="edit-status"]')!.textContent).toContain('Created systems/status.md');
   });
 
   it('Rename asks for the new path and renames', async () => {
@@ -409,7 +426,7 @@ describe('InPlaceEditor: page actions', () => {
     await click(button('Delete...'));
     await click(button('Delete page'));
     expect(backend.deletePage).toHaveBeenCalledWith('current', 'systems/inventory.md', expect.objectContaining({ message: 'Delete systems/inventory.md' }));
-    expect(onExit).toHaveBeenCalled();
+    expect(onExit).toHaveBeenCalledWith(expect.objectContaining({ changed: { url: '/b/systems/' } }));
     expect(host.navigate).toHaveBeenCalledWith('/b/systems/');
   });
 
@@ -428,5 +445,33 @@ describe('InPlaceEditor: page actions', () => {
     expect(sessionStore.clear).toHaveBeenCalled();
     expect(sessionStore.stored()).toBeNull();
     expect(onExit).toHaveBeenCalledWith({ notice: 'Signed out.' });
+  });
+});
+
+describe('InPlaceEditor: started from a reader button', () => {
+  async function started(action: InitialPageAction) {
+    const backend = fakeBackend({ 'systems/inventory.md': PAGE });
+    const h = makeHost(backend);
+    h.sessionStore.preset(SESSION);
+    const m = await mount(h.host, inventory, action);
+    return { backend, ...h, ...m };
+  }
+
+  it('New page opens its dialog straight away; Cancel goes back to reading', async () => {
+    const { onExit } = await started('new');
+    expect(byLabel('New page path').value).toBe('systems/');
+    await click(button('Cancel'));
+    expect(onExit).toHaveBeenCalledWith({});
+  });
+
+  it('Delete opens its dialog straight away and deletes', async () => {
+    const { backend } = await started('delete');
+    await click(button('Delete page'));
+    expect(backend.deletePage).toHaveBeenCalledWith('current', 'systems/inventory.md', expect.anything());
+  });
+
+  it('Rename opens its dialog straight away', async () => {
+    await started('rename');
+    expect(byLabel('New path')).not.toBeNull();
   });
 });

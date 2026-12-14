@@ -32,10 +32,10 @@ export function toEditablePage({ source, version, title }: DocInfo): EditablePag
 /**
  * Site URL of a Latest bundle page (docs are served at the site root):
  * "systems/inventory.md" -> "<base>systems/inventory", "systems/index.md" -> "<base>systems/", "index.md" -> "<base>".
- * Pages with a custom `slug` live elsewhere; this is the default route Docusaurus gives the file.
+ * A folder's overview.md is the folder page (site/plugins/okf-front-matter.mjs): "systems/overview.md" -> "<base>systems/".
  */
 export function pageUrl(baseUrl: string, pagePath: string): string {
   const base = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
-  const route = pagePath.replace(/\.mdx?$/, '').replace(/(^|\/)index$/, '$1');
+  const route = pagePath.replace(/\.mdx?$/, '').replace(/(^|\/)(index|overview)$/, '$1');
   return `${base}${route}`;
 }

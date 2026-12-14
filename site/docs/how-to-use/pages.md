@@ -6,12 +6,12 @@ tags: [guide, pages]
 sidebar_position: 4
 ---
 
-All of these are in the editor: click **Edit** on any page first.
+Every page you can edit has three buttons above it: **+ New page**, **Edit** and **⋯** (more). You do not have to open the editor first: each one asks you to sign in if you are not signed in yet.
 
 ## Add a page
 
-1. Open a page in the folder where the new page should go, and click **Edit**.
-2. Open **Page actions** and choose **New page in this folder...**.
+1. Open the folder where the new page should go (click the folder in the sidebar), or any page in that folder.
+2. Click **+ New page**. (In the editor, the same is in **Page actions** → **New page in this folder...**.)
 3. Pick a template:
    - **Blank**: a title and one paragraph.
    - **Feature page**: a header card with version, status and owner, and the tabs Overview, How to use, Technical, Testing and History.
@@ -19,20 +19,29 @@ All of these are in the editor: click **Edit** on any page first.
    - **path**: the folder is filled in for you. Add a page name after it, for example `systems/weather`. You do not need to type `.md`; the line under the path shows the file the page is saved as. Type a new folder name in the path to make a sub-folder.
    - **title** and **description** (one sentence about the page).
    - **type**: for example `guide` or `reference`. A Feature page fills in `feature`.
-5. Click **Create**. While something is missing, **Create** stays off and a yellow line above it says what to add. After you click it, a line in the edit bar says the page appears after the rebuild.
-6. After a minute or two, reload. The page is in the sidebar, the folder page and search. Open it and click **Edit** to write it.
+5. Click **Create**. While something is missing, **Create** stays off and a yellow line above it says what to add.
+6. A box in the bottom corner says **Rebuilding the site with your change**. After a minute or two it says **Your change is live**: click **Show it** to open the new page, then **Edit** to write it.
 
-A new folder also needs an **Overview** page that says what the folder is about. Add one with the path `<folder>/overview.md`.
+A new folder also needs an **Overview** page that says what the folder is about. Add one with the path `<folder>/overview.md`; it becomes the folder's page.
 
 ## Rename or delete a page
 
-Open the page, click **Edit**, open **Page actions** and choose **Rename...** or **Delete...**. Both ask you to confirm. Links on other pages that pointed to the old name are not changed for you.
+Open the page, click **⋯** and choose **Rename or move...** or **Delete...**. Both ask you to confirm. To move a page to another folder, rename it with the other folder in its path. Links on other pages that pointed to the old name are not changed for you. The same actions are in the editor under **Page actions**.
 
 ## Pages that are protected
 
-- A folder's **Overview** page can be edited, but not renamed or deleted.
-- A **folder page** (the list of pages in a folder) is made by the site and has no Edit button.
+- A **folder page** can be edited, but not renamed or deleted: every folder needs one.
 - Frozen versions, such as 1.0.0, cannot be edited.
+
+## When your change shows up
+
+Every save, new page, rename and delete rebuilds the site. Until the rebuild is done (usually a minute or two), everyone else still sees the old site. The box in the bottom corner tells you where it is:
+
+| The box says | What it means |
+|---|---|
+| **Rebuilding the site with your change** | Your change is saved; the site is being rebuilt. You can keep reading. |
+| **Your change is live** | Click **Show it** to see it. |
+| **The site could not be rebuilt** | Your change is saved, but the site did not update. Tell the person who runs the docs. |
 
 ## Page settings
 

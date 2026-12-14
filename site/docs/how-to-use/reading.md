@@ -8,10 +8,7 @@ sidebar_position: 1
 
 ## The sidebar and folder pages
 
-The sidebar on the left lists every folder and page. Click a folder to open it. Each folder has two kinds of page:
-
-- **The folder page** lists every page and sub-folder inside it, each with one sentence that says what it is. It is made by the site, so it is always up to date and cannot be edited.
-- **Overview** explains what the folder is about. It is written by people and can be edited like any page.
+The sidebar on the left lists every folder and page. Click a folder to open its **folder page**: what the folder is about, written by people, and under it **Pages in this folder**, a card for every page and sub-folder in it. The cards are made by the site, so they are always up to date. The home page lists the top-level sections the same way.
 
 The arrow at the top (**Home > Systems > Networking**) shows where you are. Click a part of it to go up.
 

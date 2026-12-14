@@ -1,6 +1,6 @@
 // The in-place editor library: the only entry the site's composition root imports (lazily, on Edit).
 // It exports components and contract-typed ports; it never imports an implementation of them.
-export { InPlaceEditor, type InPlaceEditorProps, type InPlaceExit, type SavedResult } from './InPlaceEditor.js';
+export { InPlaceEditor, type InPlaceEditorProps, type InPlaceExit, type InitialPageAction, type SavedResult } from './InPlaceEditor.js';
 export { SavedPreview, type SavedPreviewProps } from './SavedPreview.js';
 export { pendingEdits, createPendingEdits, PENDING_TTL_MS, type PendingEdit, type PendingEdits } from './pendingEdits.js';
 export { SIGN_IN_PANELS, type SignInPanel, type SignInField } from './signInPanels.js';
