@@ -27,9 +27,12 @@ export function okfFrontMatter({ filePath, fileContent, frontMatter }) {
   if (folder === null) return frontMatter;
   const route = folder ? `/${folder}/` : '/';
   if (/\/overview\.md$/.test(normal)) {
-    // The root overview is the home page: first in the sidebar, under a short name.
-    const home = folder ? {} : { sidebar_label: 'Home', sidebar_position: 0 };
-    return { ...frontMatter, ...home, slug: route };
+    // The root overview is the home page: first in the sidebar, under a short name. A folder overview is named
+    // after its folder (its title) in "Previous" and "Next", not "Overview".
+    const label = folder
+      ? (typeof frontMatter.title === 'string' ? { sidebar_label: frontMatter.title } : {})
+      : { sidebar_label: 'Home', sidebar_position: 0 };
+    return { ...frontMatter, ...label, slug: route };
   }
   if (/\/index\.md$/.test(normal) && fileContent.includes(MARK)) {
     const heading = /^# (.+)$/m.exec(fileContent);

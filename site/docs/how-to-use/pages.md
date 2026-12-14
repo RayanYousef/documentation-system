@@ -6,7 +6,7 @@ tags: [guide, pages]
 sidebar_position: 4
 ---
 
-Every page you can edit has three buttons above it: **+ New page**, **Edit** and **⋯** (more). You do not have to open the editor first: each one asks you to sign in if you are not signed in yet.
+Every page you can edit has three buttons above it: **+ New page**, **Edit** and **More ▾**. You do not have to open the editor first: each one asks you to sign in if you are not signed in yet.
 
 ## Add a page
 
@@ -26,7 +26,7 @@ A new folder also needs an **Overview** page that says what the folder is about.
 
 ## Rename or delete a page
 
-Open the page, click **⋯** and choose **Rename or move...** or **Delete...**. Both ask you to confirm. To move a page to another folder, rename it with the other folder in its path. Links on other pages that pointed to the old name are not changed for you. The same actions are in the editor under **Page actions**.
+Open the page, click **More ▾** and choose **Rename or move...** or **Delete...**. Both ask you to confirm. To move a page to another folder, rename it with the other folder in its path. Links on other pages that pointed to the old name are not changed for you. The same actions are in the editor under **Page actions**.
 
 ## Pages that are protected
 

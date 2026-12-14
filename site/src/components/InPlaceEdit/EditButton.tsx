@@ -39,7 +39,7 @@ function MoreMenu({ isFolderPage, onAction, onPrefetch }: { isFolderPage: boolea
       <button type="button" className={`button button--sm button--outline button--secondary ${styles.editButton}`} data-testid="page-more-button"
         aria-haspopup="menu" aria-expanded={open} aria-label="More page actions" title="More page actions"
         onClick={() => setOpen(!open)} onMouseEnter={onPrefetch} onFocus={onPrefetch}>
-        ⋯
+        More ▾
       </button>
       {open && (
         <ul role="menu" aria-label="More page actions" className={styles.menu}>
